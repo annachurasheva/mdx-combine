@@ -71,7 +71,8 @@
       <small>Дата оригинального поста на архивном источнике — вручную</small>
       <div class="error-msg" id="errPublished">Нужна дата в формате YYYY-MM-DD</div>
       <label for="authors">Авторы (через запятую)</label>
-      <input type="text" id="authors" placeholder="nevzorov-b-i" />
+      <input type="text" id="authors" value="wikipedia" placeholder="wikipedia — по умолчанию; можно заменить или удалить" />
+      <small>По умолчанию подставляется wikipedia. Если поле оставить пустым — при генерации снова станет wikipedia (защита от пустого authorIds).</small>
       <label for="tags">Теги (через запятую)</label>
       <input type="text" id="tags" placeholder="history, crimea" />
       <label for="pin">Pin</label>
@@ -110,7 +111,7 @@
     <button id="btnGen" class="btn-gen" disabled>Создать .md</button>
     <button id="btnDl" class="btn-dl" disabled>Скачать .md</button>
     <button id="btnCopy" class="btn-dl" disabled>Копировать в буфер</button>
-    <button id="btnReset" class="btn-reset">Сбросить память</button>
+    <button id="btnReset" class="btn-reset">Очистить память</button>
   </div>
 
   <div id="status" class="status"></div>
@@ -230,14 +231,14 @@
 
   btnReset.addEventListener('click', () => {
     PERSIST.forEach(id => { try { localStorage.removeItem('mdxc:' + id); } catch (e) {} });
-    authorsEl.value = '';
+    authorsEl.value = 'wikipedia'; // по умолчанию
     tagsEl.value = '';
     pinEl.value = '0';
     draftEl.value = 'false';
     tocEl.value = 'true';
     langEl.value = 'ru';
     abbrEl.value = '';
-    setStatus('success', 'Память сброшена — поля по умолчанию.');
+    setStatus('success', 'Память очищена — поля по умолчанию (автор: wikipedia).');
   });
 
   // ============ 4. КОНВЕРТЕР HTML -> MARKDOWN ============
@@ -331,7 +332,7 @@
     const abbrRaw = abbrEl.value.trim();
     const abbrValid = ABBRLINK_RE.test(abbrRaw);
     const slug = slugify(title);
-    const authors = authorsEl.value.trim();
+    const authors = authorsEl.value.trim() || 'wikipedia'; // Пустое поле -> автор по умолчанию (защита от пустого authorIds)
     const tagsRaw = tagsEl.value.trim();
     const draft = draftEl.value === 'true';
     const pin = parseInt(pinEl.value, 10) || 0;
