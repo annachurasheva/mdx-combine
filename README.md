@@ -61,6 +61,7 @@
 ## Документация
 
 - **mdx-combine-README.md** — полное ТЗ для комбайна (читать до работы с кодом), общее с донором
+- **KEYS.md** — инструкция по ключам `localStorage`: просмотр, правка, очистка, резервная копия библиотек тегов и авторов
 - **CHANGELOG.md** — история изменений
 - **VERSIONS.json** — манифест версий
 
@@ -79,6 +80,7 @@ mdx-combine/
 │   ├─ promote.mjs           ← доставка inbox/ → posts/
 │   └─ Run-MDX-roses.ps1     ← чистый профиль Edge + CDP для тестов
 ├─ doctor.html               ← проверка комбайна без Node
+├─ KEYS.md                   ← инструкция по ключам localStorage
 ├─ VERSIONS.json             ← манифест версий
 ├─ CHANGELOG.md              ← история изменений
 ├─ README.md                 ← этот файл
