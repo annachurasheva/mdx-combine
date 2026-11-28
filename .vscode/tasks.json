@@ -85,16 +85,6 @@
       }
     },
     {
-      "label": "Архив: снять копию текущей версии",
-      "type": "shell",
-      "command": "node",
-      "args": [
-        "scripts/archive.mjs"
-      ],
-      "group": "none",
-      "problemMatcher": []
-    },
-    {
       "label": "Комплекс: линтер → доставка",
       "dependsOrder": "sequence",
       "dependsOn": [
