@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <!-- build: 1.1.4 -->
+  <!-- build: 1.1.5 -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MDX-комбайн</title>
@@ -39,7 +39,7 @@
 <body>
 
 <div class="container">
-  <h1>MDX-комбайн</h1><span class="build-badge" id="buildStamp">build: 1.1.4</span>
+  <h1>MDX-комбайн</h1><span class="build-badge" id="buildStamp">build: 1.1.5</span>
   <p>Генератор постов для Astro/Retypeset: frontmatter по ТЗ + конвертация HTML в Markdown. Защита от пустых полей, память повторяющихся полей.</p>
 
   <div class="hint">
@@ -247,6 +247,21 @@
     return /<[a-zA-Z][^>]*>/.test(text);
   }
 
+  // Инлайн-выделение -> Markdown-маркеры. Крайние пробелы выносятся ЗА маркеры:
+  //   <b>КВАСОВ </b><b>Олег Николаевич</b> -> "**КВАСОВ** **Олег Николаевич**"
+  //   <i>Волкогонов Д.А. </i>Сущность      -> "*Волкогонов Д.А.* Сущность"
+  // Раньше здесь стоял textContent.trim(): пробел на границе выделения терялся,
+  // выделения слипались ("**КВАСОВ****Олег**"), а пустое <b> </b> давало "****".
+  // Пустое выделение маркеров не получает вовсе — остаётся исходный пробел.
+  function inlineToMarkdown(el, marker) {
+    const raw = el.textContent;
+    const lead = raw.match(/^\s*/)[0];
+    const trail = raw.match(/\s*$/)[0];
+    const core = raw.slice(lead.length, raw.length - trail.length);
+    if (!core) return raw;
+    return lead + marker + core + marker + trail;
+  }
+
   function htmlToMarkdown(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     doc.querySelectorAll('script, style, meta, link').forEach(el => el.remove());
@@ -271,8 +286,9 @@
       list.outerHTML = md;
     });
 
-    doc.querySelectorAll('b, strong').forEach(el => { el.outerHTML = '**' + el.textContent.trim() + '**'; });
-    doc.querySelectorAll('i, em').forEach(el => { el.outerHTML = '*' + el.textContent.trim() + '*'; });
+    // Жирный и курсив — через inlineToMarkdown: пробелы на границах выделения сохраняются
+    doc.querySelectorAll('b, strong').forEach(el => { el.outerHTML = inlineToMarkdown(el, '**'); });
+    doc.querySelectorAll('i, em').forEach(el => { el.outerHTML = inlineToMarkdown(el, '*'); });
 
     doc.querySelectorAll('pre').forEach(pre => {
       const code = pre.querySelector('code');
