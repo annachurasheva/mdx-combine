@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <!-- build: 1.1.5 -->
+  <!-- build: 1.1.6 -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MDX-комбайн</title>
@@ -39,7 +39,7 @@
 <body>
 
 <div class="container">
-  <h1>MDX-комбайн</h1><span class="build-badge" id="buildStamp">build: 1.1.5</span>
+  <h1>MDX-комбайн</h1><span class="build-badge" id="buildStamp">build: 1.1.6</span>
   <p>Генератор постов для Astro/Retypeset: frontmatter по ТЗ + конвертация HTML в Markdown. Защита от пустых полей, память повторяющихся полей.</p>
 
   <div class="hint">
@@ -259,47 +259,63 @@
     const trail = raw.match(/\s*$/)[0];
     const core = raw.slice(lead.length, raw.length - trail.length);
     if (!core) return raw;
+    // Знак препинания в начале выделения (<i>: Великая</i>) выносится ЗА маркер:
+    // иначе получается "**Ключевые слова** *: Великая*" — с пробелом перед двоеточием.
+    // С этой правкой выходит "**Ключевые слова** : *Великая*", а пробел перед ":"
+    // затем убирает normalizePunctuation.
+    const punct = core.match(/^[,;:.!?…]+/);
+    if (punct) {
+      const rest = core.slice(punct[0].length).trim();
+      if (rest) return lead + punct[0] + marker + rest + marker + trail;
+    }
     return lead + marker + core + marker + trail;
+  }
+
+  // Нормализация пробелов перед знаками препинания.
+  // В источнике пробел часто оказывается ВНУТРИ выделения (<b>слово </b>,),
+  // после конвертации получается "**слово** ," — здесь пробел убирается.
+  // Ограничение: случай "*: ..." (пунктуация сразу после открывающего маркера)
+  // не трогаем — иначе вернётся слипание выделений, которое мы только что убрали.
+  function normalizePunctuation(text) {
+    return text.replace(/[ 	]+([,;:.!?…])/g, '$1');
+  }
+
+  // Инлайн-код -> `...`. Значимые пробелы по краям выносятся ЗА кавычки:
+  // "` x `" в Markdown не существует, поэтому <code> x </code> -> " `x` ".
+  // Раньше стоял textContent.trim(): код "`x`" слипался с соседним словом.
+  function inlineCode(el) {
+    const raw = el.textContent;
+    const lead = raw.match(/^\s*/)[0];
+    const trail = raw.match(/\s*$/)[0];
+    const core = raw.slice(lead.length, raw.length - trail.length);
+    if (!core) return raw;
+    return lead + '`' + core + '`' + trail;
   }
 
   function htmlToMarkdown(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     doc.querySelectorAll('script, style, meta, link').forEach(el => el.remove());
 
-    doc.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(el => {
-      const level = parseInt(el.tagName.substring(1), 10);
-      el.outerHTML = '\n\n' + '#'.repeat(level) + ' ' + el.textContent.trim() + '\n';
-    });
+    // Порядок конвертации важен. Сначала блоки кода, затем инлайн (b/i, img, a, br),
+    // и только потом блочные элементы — заголовки, цитаты, списки (см. ниже, после br/hr).
+    // Если блочные шли первыми, их textContent съедал ** и * вместе с вложенными выделениями.
 
-    doc.querySelectorAll('blockquote').forEach(el => {
-      const text = el.textContent.trim().replace(/\n/g, '\n> ');
-      el.outerHTML = '\n\n> ' + text + '\n';
-    });
-
-    doc.querySelectorAll('ul, ol').forEach(list => {
-      const items = Array.from(list.children).filter(li => li.tagName === 'LI');
-      const ordered = list.tagName === 'OL';
-      let md = '\n';
-      items.forEach((li, i) => {
-        md += (ordered ? (i + 1) + '. ' : '- ') + li.textContent.trim() + '\n';
-      });
-      list.outerHTML = md;
-    });
-
-    // Жирный и курсив — через inlineToMarkdown: пробелы на границах выделения сохраняются
-    doc.querySelectorAll('b, strong').forEach(el => { el.outerHTML = inlineToMarkdown(el, '**'); });
-    doc.querySelectorAll('i, em').forEach(el => { el.outerHTML = inlineToMarkdown(el, '*'); });
-
+    // Блоки кода — первыми: их содержимое не должно попасть под конвертацию выделений
     doc.querySelectorAll('pre').forEach(pre => {
       const code = pre.querySelector('code');
       const content = (code ? code.textContent : pre.textContent).trim();
       pre.outerHTML = '\n\n```\n' + content + '\n```\n';
     });
 
+    // Инлайн-код: значимые пробелы по краям выносятся за обратные кавычки
     doc.querySelectorAll('code').forEach(el => {
       if (el.parentElement && el.parentElement.tagName === 'PRE') return;
-      el.outerHTML = '`' + el.textContent.trim() + '`';
+      el.outerHTML = inlineCode(el);
     });
+
+    // Жирный и курсив — через inlineToMarkdown: пробелы на границах выделения сохраняются
+    doc.querySelectorAll('b, strong').forEach(el => { el.outerHTML = inlineToMarkdown(el, '**'); });
+    doc.querySelectorAll('i, em').forEach(el => { el.outerHTML = inlineToMarkdown(el, '*'); });
 
     // Картинки: абсолютные URL (в т.ч. Web Archive с префиксом im_/) НЕ изменяются никак.
     // Относительные пути -> /assets/. alt — только внутри квадратных скобок.
@@ -318,12 +334,41 @@
         a.outerHTML = imgMd ? '[' + imgMd[0] + '](' + href + ')' : a.innerHTML;
         return;
       }
-      const text = a.textContent.trim() || href;
-      a.outerHTML = '[' + text + '](' + href + ')';
+      // Краевые пробелы выносим ЗА скобки: <a>слово </a>далее -> "[слово](href) далее",
+      // иначе текст ссылки слипался со следующим словом.
+      const raw = a.textContent;
+      const lead = raw.match(/^\s*/)[0];
+      const trail = raw.match(/\s*$/)[0];
+      const text = raw.slice(lead.length, raw.length - trail.length) || href;
+      a.outerHTML = lead + '[' + text + '](' + href + ')' + trail;
     });
 
     doc.querySelectorAll('br').forEach(el => { el.outerHTML = '  \n'; });
     doc.querySelectorAll('hr').forEach(el => { el.outerHTML = '\n---\n'; });
+
+    // Заголовки — ПОСЛЕ инлайн-конвертации: раньше здесь стоял textContent.trim()
+    // до b/i, и ** / * внутри заголовка пропадали вместе с выделением
+    doc.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(el => {
+      const level = parseInt(el.tagName.substring(1), 10);
+      el.outerHTML = '\n\n' + '#'.repeat(level) + ' ' + el.textContent.trim() + '\n';
+    });
+
+    // Цитаты — по той же причине: выделения и ссылки внутри blockquote сохраняются
+    doc.querySelectorAll('blockquote').forEach(el => {
+      const text = el.textContent.trim().replace(/\n/g, '\n> ');
+      el.outerHTML = '\n\n> ' + text + '\n';
+    });
+
+    // Списки — тоже после инлайн: ** и * в пунктах больше не теряются целиком
+    doc.querySelectorAll('ul, ol').forEach(list => {
+      const items = Array.from(list.children).filter(li => li.tagName === 'LI');
+      const ordered = list.tagName === 'OL';
+      let md = '\n';
+      items.forEach((li, i) => {
+        md += (ordered ? (i + 1) + '. ' : '- ') + li.textContent.trim() + '\n';
+      });
+      list.outerHTML = md;
+    });
 
     // Лишние div от копипасты: содержимое оставляем, обёртку убираем
     let guard = 0;
@@ -339,7 +384,7 @@
       el.outerHTML = '\n\n' + el.innerHTML.trim() + '\n';
     });
 
-    return doc.body.textContent.replace(/\n{3,}/g, '\n\n').trim();
+    return normalizePunctuation(doc.body.textContent.replace(/\n{3,}/g, '\n\n')).trim();
   }
 
   // ============ 5. СБОР ДАННЫХ ============
