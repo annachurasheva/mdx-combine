@@ -1,4 +1,6 @@
 # Run-MDX-roses.ps1 — чистый Edge c CDP для тестов mdx-combine (ветка qwen-coder-roses)
+# Профиль и порт те же, что в main: закладки, входы в аккаунты и куки общие.
+# Память полей при этом раздельная — комбайн ветки пишет в localStorage с префиксом mdxc:roses:
 #Requires -Version 7.0
 
 param(
@@ -7,7 +9,7 @@ param(
     
     # Порт для CDP. Не меняйте без необходимости.
     [int]$Port = 9230,
-
+    
     # Рабочий каталог вашего проекта.
     [string]$ProjectRoot = "C:\astro-projects\mdx-combine"
 )

@@ -52,7 +52,7 @@
     <!-- 1: Title (отдельная карточка: ошибка под своим полем) -->
     <div class="card">
       <label for="title">Заголовок (title) *</label>
-      <input type="text" id="title" placeholder="Братская могила в Корпечи" />
+      <input type="text" id="title" placeholder="Исторические розы в Крыму" />
       <div class="error-msg" id="errTitle">Заголовок обязателен</div>
     </div>
 
@@ -74,7 +74,7 @@
       <input type="text" id="authors" value="wikipedia" placeholder="wikipedia — по умолчанию; можно заменить или удалить" />
       <small>По умолчанию подставляется wikipedia. Если поле оставить пустым — при генерации снова станет wikipedia (защита от пустого authorIds).</small>
       <label for="tags">Теги (через запятую)</label>
-      <input type="text" id="tags" placeholder="history, crimea" />
+      <input type="text" id="tags" placeholder="R.Centifolia, roses-crimea.ru" />
       <label for="pin">Pin</label>
       <input type="number" id="pin" value="0" min="0" />
     </div>
@@ -147,9 +147,18 @@
   // Валидатор abbrlink: строчные, цифры, дефис
   const ABBRLINK_RE = /^[a-z0-9-]+$/;
 
-  // Уникальность abbrlink: массив использованных в localStorage (mdxc:used_abbrlinks).
+  // ============ ПРОСТРАНСТВО ИМЁН ПАМЯТИ ============
+  // Профиль Edge общий с main (Run-MDX.ps1 запускает тот же --user-data-dir),
+  // а localStorage для file:// в Chromium общий на весь профиль — без префикса
+  // память полей и список использованных abbrlink были бы одни на оба комбайна.
+  // Поэтому память этой ветки живёт в своём пространстве имён:
+  // main пишет в 'mdxc:', ветка — в 'mdxc:roses:'.
+  // Ключи main этой веткой не читаются, не перезаписываются и не удаляются.
+  const STORAGE_NS = 'mdxc:roses:';
+
+  // Уникальность abbrlink: массив использованных в localStorage (mdxc:roses:used_abbrlinks).
   // Защита от падения сборки Astro на дублях abbrlink.
-  const USED_KEY = 'mdxc:used_abbrlinks';
+  const USED_KEY = STORAGE_NS + 'used_abbrlinks';
 
   function getUsedAbbrlinks() {
     try { return JSON.parse(localStorage.getItem(USED_KEY)) || []; } catch (e) { return []; }
@@ -211,26 +220,26 @@
   const btnReset = document.getElementById('btnReset');
 
   // ============ 3. ПАМЯТЬ ПОСЛЕДНЕГО ЗАПОЛНЕНИЯ ============
-  // localStorage с префиксом mdxc: только повторяющиеся поля.
+  // localStorage в пространстве имён ветки (mdxc:roses:) — только повторяющиеся поля.
   // title, контент и имя файла НЕ сохраняются; abbrlink запоминается (ручной ввод).
   const PERSIST = ['authors', 'tags', 'pin', 'draft', 'toc', 'lang', 'abbrlink'];
 
   function saveField(id) {
-    try { localStorage.setItem('mdxc:' + id, document.getElementById(id).value); } catch (e) {}
+    try { localStorage.setItem(STORAGE_NS + id, document.getElementById(id).value); } catch (e) {}
   }
 
   function restoreFields() {
     PERSIST.forEach(id => {
       const el = document.getElementById(id);
       let saved = null;
-      try { saved = localStorage.getItem('mdxc:' + id); } catch (e) {}
+      try { saved = localStorage.getItem(STORAGE_NS + id); } catch (e) {}
       if (saved !== null && saved !== '') el.value = saved;
       el.addEventListener('change', () => saveField(id));
     });
   }
 
   btnReset.addEventListener('click', () => {
-    PERSIST.forEach(id => { try { localStorage.removeItem('mdxc:' + id); } catch (e) {} });
+    PERSIST.forEach(id => { try { localStorage.removeItem(STORAGE_NS + id); } catch (e) {} });
     authorsEl.value = 'wikipedia'; // по умолчанию
     tagsEl.value = '';
     pinEl.value = '0';
