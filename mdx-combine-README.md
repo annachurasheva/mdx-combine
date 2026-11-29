@@ -2,7 +2,7 @@
 
 **Назначение файла:** это ТЗ + контракт для ИИ-ассистента. Показывай этот файл вместе с кодом, когда просишь что-то поправить. Он написан так, чтобы помощник не догадывался, а следовал правилам.
 
-**Версия документа:** 1.0 · 2026-09-29
+**Версия документа:** 1.1 · 2026-11-29
 **Версия комбайна, к которой относится:** см. `VERSIONS.json` (метка `build:` в `<head>` рабочего файла)
 
 ---
@@ -71,7 +71,7 @@ mdx-combine/
 │  └─ mdx-combine.html      ← ЕДИНСТВЕННЫЙ рабочий файл
 ├─ inbox/                   ← Edge складывает готовые .md
 ├─ archive/                 ← все «combine3/4/7», навсегда
-├─ scripts/ check.mjs · promote.mjs · archive.mjs
+├─ scripts/ check.mjs · promote.mjs · Run-MDX-roses.ps1
 ├─ doctor.html              ← проверка файла без Node (перетащить в браузер)
 ├─ VERSIONS.json · CHANGELOG.md · README.md
 └─ .editorconfig · .gitignore
