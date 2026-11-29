@@ -8,11 +8,10 @@
   <style>
     :root { --primary: #2c3e50; --success: #27ae60; --error: #c0392b; --bg: #f4f6f8; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); padding: 2rem; }
-    .container { max-width: 1200px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .container { max-width: 1000px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
     h1 { display: inline; margin-right: 0.75rem; }
     .build-badge { display: inline-block; vertical-align: middle; background: #eaf2f8; color: var(--primary); border: 1px solid #d4e6f1; border-radius: 4px; padding: 0.15rem 0.5rem; font-size: 0.85rem; font-weight: 600; }
-    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; align-items: start; }
-    .col { display: flex; flex-direction: column; gap: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
     .card { background: #f9f9f9; padding: 1rem; border-radius: 6px; border: 1px solid #eee; }
     label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333; }
     input, textarea, select { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; transition: border 0.2s; font-family: inherit; }
@@ -35,31 +34,45 @@
     .status.success { background: #d4edda; color: #155724; display: block; }
     .status.error { background: #f8d7da; color: #721c24; display: block; }
     .hint { background: #e8f6f3; border-left: 4px solid #16a085; padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.9rem; margin-bottom: 1.5rem; margin-top: 1rem; }
-    .flags { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.5rem; }
-    .flags .flag { flex: 1 1 200px; background: #f9f9f9; border: 1px solid #eee; border-radius: 6px; padding: 1rem; }
-    .suggest { margin-top: 0.35rem; border: 1px solid #ddd; border-radius: 4px; background: #fff; display: none; max-height: 180px; overflow-y: auto; }
+    /* === 1.2.0: трёхколоночная раскладка + библиотеки === */
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: start; }
+    .col { display: flex; flex-direction: column; gap: 1rem; }
+    .flags-card { margin-top: 1.5rem; }
+    .flags-row { display: flex; gap: 1rem; }
+    .flags-row > div { flex: 1; }
+    .lib-wrap { position: relative; }
+    .lib-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; max-height: 340px; overflow-y: auto; padding-right: 4px; }
+    .lib-list::-webkit-scrollbar { width: 8px; }
+    .lib-list::-webkit-scrollbar-track { background: #eef0f2; border-radius: 4px; }
+    .lib-list::-webkit-scrollbar-thumb { background: #b9c4cf; border-radius: 4px; }
+    .lib-list::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+    .lib-btn { display: inline-flex; align-items: stretch; border: 1px solid #d4e6f1; border-radius: 4px; overflow: hidden; background: #eaf2f8; }
+    .lib-main { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.55rem; background: transparent; color: var(--primary); font-weight: 600; font-size: 0.85rem; border-radius: 0; }
+    .lib-main:hover:not(:disabled) { background: #d4e6f1; }
+    .lib-main:disabled { opacity: 0.45; cursor: not-allowed; background: transparent; color: var(--primary); }
+    .lib-count { background: var(--primary); color: #fff; border-radius: 3px; font-size: 0.7rem; padding: 0 0.3rem; min-width: 1.1rem; text-align: center; }
+    .lib-del, .lib-edit { padding: 0.35rem 0.45rem; background: transparent; color: #7f8c8d; font-size: 0.8rem; border-radius: 0; border-left: 1px solid #d4e6f1; }
+    .lib-del:hover { background: var(--error); color: #fff; }
+    .lib-edit:hover { background: var(--primary); color: #fff; }
+    .lib-more { margin-top: 0.5rem; padding: 0.35rem 0.7rem; background: #95a5a6; font-size: 0.8rem; }
+    .lib-empty { color: #95a5a6; font-size: 0.8rem; margin-top: 0.5rem; }
+    .suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; background: #fff; border: 1px solid #d4e6f1; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.12); max-height: 200px; overflow-y: auto; display: none; }
     .suggest.open { display: block; }
-    .suggest div { padding: 0.4rem 0.6rem; cursor: pointer; font-size: 0.9rem; }
+    .suggest div { padding: 0.4rem 0.6rem; cursor: pointer; font-size: 0.85rem; }
     .suggest div:hover { background: #eaf2f8; }
-    .lib { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
-    .chip { display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid #cfd8dc; border-radius: 14px; padding: 0.25rem 0.5rem; background: #f7f9fa; font-size: 0.85rem; cursor: pointer; user-select: none; }
-    .chip.off { opacity: 0.45; cursor: default; }
-    .chip .cnt { background: var(--primary); color: #fff; border-radius: 9px; padding: 0 0.35rem; font-size: 0.7rem; font-weight: 700; }
-    .chip .del, .chip .edit { color: #95a5a6; font-weight: 700; padding: 0 0.15rem; }
-    .chip .del:hover, .chip .edit:hover { color: var(--error); }
-    .more { background: #eef0f2; color: #2c3e50; border: 1px solid #d4e6f1; padding: 0.35rem 0.7rem; font-size: 0.8rem; margin-top: 0.6rem; }
-    .popup { position: fixed; z-index: 50; background: #2c3e50; color: #fff; padding: 0.5rem 0.7rem; border-radius: 4px; font-size: 0.8rem; max-width: 280px; display: none; }
-    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; z-index: 60; }
-    .modal.open { display: flex; }
-    .modal .box { background: #fff; padding: 1.25rem; border-radius: 8px; width: min(440px, 92vw); }
-    .modal .box h3 { margin-top: 0; }
+    .note-popup { position: fixed; z-index: 60; max-width: 260px; background: var(--primary); color: #fff; padding: 0.5rem 0.7rem; border-radius: 4px; font-size: 0.8rem; line-height: 1.35; box-shadow: 0 4px 12px rgba(0,0,0,0.25); pointer-events: none; display: none; white-space: pre-wrap; }
+    .author-edit { display: none; margin-top: 1rem; border: 1px solid #d4e6f1; background: #f4f9fc; border-radius: 6px; padding: 1rem; }
+    .author-edit.open { display: block; }
+    .author-edit .warn { color: var(--error); font-size: 0.8rem; margin: 0.4rem 0; }
+    .author-edit .row { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
+    @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .flags-row { flex-direction: column; } }
   </style>
 </head>
 <body>
 
 <div class="container">
   <h1>MDX-комбайн · розы - ветка qwen-coder-roses</h1><span class="build-badge" id="buildStamp">build: 1.2.0</span>
-  <p>Генератор постов для Astro/Retypeset: frontmatter по ТЗ + конвертация HTML в Markdown. Защита от пустых полей, память повторяющихся полей, библиотеки тегов и авторов со счётчиками.</p>
+  <p>Генератор постов для Astro/Retypeset: frontmatter по ТЗ + конвертация HTML в Markdown. Защита от пустых полей, память повторяющихся полей.</p>
 
   <div class="hint">
     <strong>description намеренно отсутствует</strong> — его формирует тема из <code>toc</code>.<br />
@@ -69,26 +82,23 @@
   </div>
 
   <div class="cols">
-    <!-- Колонка 1: заголовок, дата, pin, abbrlink -->
+    <!-- Колонка 1: заголовок, дата, pin, abbrlink — каждое в своей .card -->
     <div class="col">
       <div class="card">
         <label for="title">Заголовок (title) *</label>
         <input type="text" id="title" placeholder="Исторические розы в Крыму" />
         <div class="error-msg" id="errTitle">Заголовок обязателен</div>
       </div>
-
       <div class="card">
         <label for="published">Дата публикации (из источника) *</label>
         <input type="date" id="published" />
         <small>Дата оригинального поста на архивном источнике — вручную</small>
         <div class="error-msg" id="errPublished">Нужна дата в формате YYYY-MM-DD</div>
       </div>
-
       <div class="card">
         <label for="pin">Pin</label>
         <input type="number" id="pin" value="0" min="0" />
       </div>
-
       <div class="card">
         <label for="abbrlink">Abbrlink (только ручной ввод)</label>
         <input type="text" id="abbrlink" placeholder="можно оставить пустым" />
@@ -100,62 +110,83 @@
     <!-- Колонка 2: только теги -->
     <div class="col">
       <div class="card">
-        <label for="tags">Теги для Roses-crimea (через запятую)</label>
-        <input type="text" id="tags" placeholder="R.Centifolia, roses-crimea.ru" autocomplete="off" />
-        <small>Регистр сохраняется как введён; два пробела подряд внутри тега недопустимы.</small>
+        <label for="tags">Теги для Roses-crimea</label>
+        <div class="lib-wrap">
+          <input type="text" id="tags" placeholder="R.Centifolia, roses-crimea.ru" autocomplete="off" />
+          <div class="suggest" id="tagsSuggest"></div>
+        </div>
+        <small>Через запятую. Регистр сохраняется. Два пробела подряд недопустимы.</small>
         <div class="error-msg" id="errTags">Два пробела подряд внутри тега недопустимы</div>
-        <div class="suggest" id="tagsSuggest"></div>
-        <div class="lib" id="tagsLib"></div>
-        <button type="button" class="more" id="tagsMore" hidden></button>
+        <div class="lib-list" id="tagsLibList"></div>
+        <button type="button" id="tagsLibMore" class="lib-more" style="display:none">Показать ещё</button>
       </div>
     </div>
 
     <!-- Колонка 3: только авторы -->
     <div class="col">
       <div class="card">
-        <label for="authors">Авторы для Roses-crimea (через запятую)</label>
-        <input type="text" id="authors" value="wikipedia" placeholder="wikipedia — по умолчанию; можно заменить или удалить" autocomplete="off" />
+        <label for="authors">Авторы для Roses-crimea</label>
+        <div class="lib-wrap">
+          <input type="text" id="authors" value="wikipedia" placeholder="wikipedia — по умолчанию; можно заменить или удалить" autocomplete="off" />
+          <div class="suggest" id="authorsSuggest"></div>
+        </div>
         <small>По умолчанию подставляется wikipedia. Если поле оставить пустым — при генерации снова станет wikipedia (защита от пустого authorIds).</small>
         <div class="error-msg" id="errAuthors">Два пробела подряд внутри имени автора недопустимы</div>
-        <div class="suggest" id="authorsSuggest"></div>
-        <div class="lib" id="authorsLib"></div>
-        <button type="button" class="more" id="authorsMore" hidden></button>
+        <div class="lib-list" id="authorsLibList"></div>
+        <button type="button" id="authorsLibMore" class="lib-more" style="display:none">Показать ещё</button>
       </div>
     </div>
   </div>
 
-  <!-- Draft, TOC, Lang — одной горизонтальной строкой -->
-  <div class="flags">
-    <div class="flag">
-      <label for="draft">Draft (черновик)</label>
-      <select id="draft"><option value="false">false</option><option value="true">true</option></select>
-    </div>
-    <div class="flag">
-      <label for="toc">TOC</label>
-      <select id="toc">
-        <option value="true">true</option>
-        <option value="false">false</option>
-      </select>
-    </div>
-    <div class="flag">
-      <label for="lang">Lang</label>
-      <select id="lang"><option value="ru">ru</option><option value="en">en</option><option value="es">es</option></select>
+  <!-- Флаги: три дропдауна в одной горизонтальной строке -->
+  <div class="card flags-card">
+    <div class="flags-row">
+      <div>
+        <label for="draft">Draft (черновик)</label>
+        <select id="draft"><option value="false">false</option><option value="true">true</option></select>
+      </div>
+      <div>
+        <label for="toc">TOC</label>
+        <select id="toc">
+          <option value="true">true</option>
+          <option value="false">false</option>
+        </select>
+      </div>
+      <div>
+        <label for="lang">Lang</label>
+        <select id="lang"><option value="ru">ru</option><option value="en">en</option><option value="es">es</option></select>
+      </div>
     </div>
   </div>
 
-  <!-- Контент — на всю ширину -->
+  <!-- 5: Контент -->
   <div class="card" style="margin-top:1.5rem">
     <label for="content">Контент (HTML или готовый Markdown) *</label>
     <textarea id="content" rows="12" placeholder="Скопируйте кусок страницы (Ctrl+C) и вставьте сюда — браузер передаст HTML с форматированием. Готовый Markdown остаётся как есть."></textarea>
     <div class="error-msg" id="errContent">Контент обязателен</div>
   </div>
 
-  <!-- Имя файла — на всю ширину -->
+  <!-- 6: Имя файла (readonly, оно же имя скачиваемого файла) -->
   <div class="card" style="margin-top:1.5rem">
     <label for="filename">Имя файла (без расширения)</label>
     <input type="text" id="filename" placeholder="заполняется автоматически" readonly />
     <small>Имя файла всегда = slug заголовка: &lt;slug&gt;.md. abbrlink в имени файла не участвует</small>
   </div>
+
+  <!-- Редактирование автора (1.2.0) -->
+  <div class="author-edit" id="authorEditPanel">
+    <label for="authorEditName">Имя автора</label>
+    <input type="text" id="authorEditName" />
+    <div class="warn">Имя автора входит в опубликованные статьи. Переименование повлияет только на будущие посты.</div>
+    <label for="authorEditNote">Аннотация</label>
+    <textarea id="authorEditNote" rows="3" placeholder="Что это за автор: персона или организация"></textarea>
+    <div class="error-msg" id="authorEditErr"></div>
+    <div class="row">
+      <button type="button" id="authorEditSave" class="btn-gen">Сохранить</button>
+      <button type="button" id="authorEditCancel" class="btn-reset">Отмена</button>
+    </div>
+  </div>
+  <div class="note-popup" id="notePopup"></div>
 
   <div class="actions">
     <button id="btnGen" class="btn-gen" disabled>Создать .md</button>
@@ -169,26 +200,6 @@
   <div class="preview-area">
     <h3>Preview — побайтово то, что уйдёт в файл</h3>
     <pre id="preview">Заполните поля и нажмите «Создать .md»</pre>
-  </div>
-</div>
-
-<!-- Попап аннотации автора -->
-<div class="popup" id="notePopup"></div>
-
-<!-- Форма редактирования автора -->
-<div class="modal" id="authorModal">
-  <div class="box">
-    <h3>Редактировать автора</h3>
-    <label for="authorEditName">Имя автора</label>
-    <input type="text" id="authorEditName" />
-    <div class="error-msg" id="errAuthorEdit"></div>
-    <small>Имя автора входит в опубликованные статьи. Переименование повлияет только на будущие посты.</small>
-    <label for="authorEditNote" style="margin-top:0.75rem">Аннотация</label>
-    <textarea id="authorEditNote" rows="3" placeholder="что это за автор, персона или организация"></textarea>
-    <div class="actions" style="margin-top:1rem">
-      <button type="button" id="authorEditSave" class="btn-gen">Сохранить</button>
-      <button type="button" id="authorEditCancel" class="btn-reset">Отмена</button>
-    </div>
   </div>
 </div>
 
@@ -286,21 +297,8 @@
   const btnGen = document.getElementById('btnGen');
   const btnDl = document.getElementById('btnDl');
   const btnCopy = document.getElementById('btnCopy');
-  const btnReset = document.getElementById('btnReset');
 
-  const tagsLibEl = document.getElementById('tagsLib');
-  const authorsLibEl = document.getElementById('authorsLib');
-  const tagsMoreEl = document.getElementById('tagsMore');
-  const authorsMoreEl = document.getElementById('authorsMore');
-  const tagsSuggestEl = document.getElementById('tagsSuggest');
-  const authorsSuggestEl = document.getElementById('authorsSuggest');
-  const notePopupEl = document.getElementById('notePopup');
-  const authorModalEl = document.getElementById('authorModal');
-  const authorEditNameEl = document.getElementById('authorEditName');
-  const authorEditNoteEl = document.getElementById('authorEditNote');
-  const errAuthorEditEl = document.getElementById('errAuthorEdit');
-  const authorEditSaveEl = document.getElementById('authorEditSave');
-  const authorEditCancelEl = document.getElementById('authorEditCancel');
+  const btnReset = document.getElementById('btnReset');
 
   // ============ 3. ПАМЯТЬ ПОСЛЕДНЕГО ЗАПОЛНЕНИЯ ============
   // localStorage в пространстве имён ветки (mdxc:roses:) — только повторяющиеся поля.
@@ -321,306 +319,24 @@
     });
   }
 
-  // ============ 4. БИБЛИОТЕКИ ТЕГОВ И АВТОРОВ ============
-  // Хранение: массив объектов в localStorage.
-  //   теги:    [{ tag: string, count: number }]                 ключ mdxc:roses:tags_lib
-  //   авторы:  [{ author: string, count: number, note: string }] ключ mdxc:roses:authors_lib
-  // Нормализации нет: регистр сохраняется как введён, сравнение точное.
-  // Счётчик растёт только при «Скачать .md» — один раз на одну генерацию.
-  const TAGS_LIB_KEY = STORAGE_NS + 'tags_lib';
-  const AUTHORS_LIB_KEY = STORAGE_NS + 'authors_lib';
-  const LIB_VISIBLE = 30;
-
-  const LIBS = {
-    tags: {
-      key: TAGS_LIB_KEY, nameField: 'tag', input: tagsEl,
-      box: tagsLibEl, more: tagsMoreEl, suggest: tagsSuggestEl
-    },
-    authors: {
-      key: AUTHORS_LIB_KEY, nameField: 'author', input: authorsEl,
-      box: authorsLibEl, more: authorsMoreEl, suggest: authorsSuggestEl
-    }
-  };
-
-  const libExpanded = { tags: false, authors: false };
-  let countersApplied = false;   // счётчики начислены для текущего результата
-  let editTarget = null;         // имя автора, открытого в форме редактирования
-
-  function readLib(key) {
-    try {
-      const raw = JSON.parse(localStorage.getItem(key));
-      return Array.isArray(raw) ? raw : [];
-    } catch (e) { return []; }
-  }
-
-  function writeLib(key, list) {
-    try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
-  }
-
-  // Поле хранит список через запятую; пробелы по краям обрезаются
-  function splitList(value) {
-    return String(value).split(',').map(t => t.trim()).filter(Boolean);
-  }
-
-  // Два пробела подряд внутри значения недопустимы (валидация блокирует генерацию)
-  function hasDoubleSpace(value) {
-    return splitList(value).some(t => /\s{2,}/.test(t));
-  }
-
-  function sortLib(list, nameField) {
-    return list.slice().sort((a, b) => {
-      if (b.count !== a.count) return b.count - a.count;
-      return String(a[nameField]).localeCompare(String(b[nameField]), 'ru');
-    });
-  }
-
-  function renderLib(kind) {
-    const cfg = LIBS[kind];
-    const inField = splitList(cfg.input.value);
-    const list = sortLib(readLib(cfg.key), cfg.nameField);
-    cfg.box.textContent = '';
-
-    const limit = libExpanded[kind] ? list.length : LIB_VISIBLE;
-    list.slice(0, limit).forEach(entry => {
-      const name = entry[cfg.nameField];
-      const chip = document.createElement('span');
-      chip.className = 'chip' + (inField.includes(name) ? ' off' : '');
-
-      const label = document.createElement('span');
-      label.textContent = name;
-      chip.appendChild(label);
-
-      const cnt = document.createElement('span');
-      cnt.className = 'cnt';
-      cnt.textContent = String(entry.count);
-      chip.appendChild(cnt);
-
-      if (kind === 'authors') {
-        const edit = document.createElement('span');
-        edit.className = 'edit';
-        edit.title = 'Редактировать имя и аннотацию';
-        edit.textContent = '✎';
-        edit.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openAuthorEdit(name);
-        });
-        chip.appendChild(edit);
-
-        if (entry.note) {
-          chip.addEventListener('mouseenter', () => showNote(chip, entry.note));
-          chip.addEventListener('mouseleave', hideNote);
-        }
-      }
-
-      const del = document.createElement('span');
-      del.className = 'del';
-      del.title = kind === 'authors' ? 'Удалить автора из библиотеки' : 'Удалить тег из библиотеки';
-      del.textContent = '✕';
-      del.addEventListener('click', (e) => {
-        e.stopPropagation();
-        removeFromLib(kind, name);
-      });
-      chip.appendChild(del);
-
-      chip.addEventListener('click', () => insertFromLib(kind, name));
-      cfg.box.appendChild(chip);
-    });
-
-    const rest = list.length - limit;
-    if (rest > 0) {
-      cfg.more.hidden = false;
-      cfg.more.textContent = 'Показать ещё ' + rest;
-    } else if (list.length > LIB_VISIBLE) {
-      cfg.more.hidden = false;
-      cfg.more.textContent = 'Скрыть';
-    } else {
-      cfg.more.hidden = true;
-    }
-  }
-
-  // Клик по кнопке: тег/автор добавляется в конец поля через запятую.
-  // Если он уже в поле — кнопка погашена и ничего не делает.
-  function insertFromLib(kind, name) {
-    const input = LIBS[kind].input;
-    const list = splitList(input.value);
-    if (list.includes(name)) return;
-    list.push(name);
-    input.value = list.join(', ');
-    notifyEdit(input);
-  }
-
-  function removeFromLib(kind, name) {
-    const cfg = LIBS[kind];
-    const question = kind === 'authors'
-      ? 'Удалить автора «' + name + '» из библиотеки? Кнопка исчезнет, на уже опубликованные посты это не влияет.'
-      : 'Удалить тег «' + name + '» из библиотеки? Кнопка исчезнет, на уже созданные посты это не влияет.';
-    if (!window.confirm(question)) return;
-    const list = readLib(cfg.key).filter(e => e[cfg.nameField] !== name);
-    writeLib(cfg.key, list);
-    renderLib(kind);
-  }
-
-  // Программная правка поля: события поднимаем сами, иначе не обновятся
-  // валидация, гашение кнопок и память последнего заполнения.
-  function notifyEdit(input) {
-    input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new Event('change'));
-  }
-
-  // ============ 4b. ПОДСКАЗКИ СОВПАДЕНИЙ ============
-  // Токен — часть поля между запятыми, в которой стоит курсор.
-  function currentTokenRange(input) {
-    const value = input.value;
-    const pos = (input.selectionStart === null || input.selectionStart === undefined)
-      ? value.length
-      : input.selectionStart;
-    const start = value.lastIndexOf(',', pos - 1) + 1;
-    let end = value.indexOf(',', pos);
-    if (end < 0) end = value.length;
-    return { start: start, end: end, text: value.slice(start, end).trim() };
-  }
-
-  function updateSuggestions(input) {
-    const kind = input === tagsEl ? 'tags' : 'authors';
-    const cfg = LIBS[kind];
-    const token = currentTokenRange(input).text;
-    cfg.suggest.textContent = '';
-    if (!token) { cfg.suggest.classList.remove('open'); return; }
-
-    const needle = token.toLowerCase();
-    const matches = readLib(cfg.key)
-      .filter(e => e[cfg.nameField].toLowerCase().includes(needle) && e[cfg.nameField] !== token)
-      .sort((a, b) => {
-        if (b.count !== a.count) return b.count - a.count;
-        return String(a[cfg.nameField]).localeCompare(String(b[cfg.nameField]), 'ru');
-      })
-      .slice(0, 8);
-
-    if (!matches.length) { cfg.suggest.classList.remove('open'); return; }
-
-    matches.forEach(entry => {
-      const row = document.createElement('div');
-      row.textContent = entry[cfg.nameField];
-      // mousedown, а не click: иначе поле успевает потерять фокус и список закроется
-      row.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        acceptSuggestion(input, entry[cfg.nameField]);
-      });
-      cfg.suggest.appendChild(row);
-    });
-    cfg.suggest.classList.add('open');
-  }
-
-  // «Да, принимаю»: в поле подставляется сохранённое написание целиком
-  function acceptSuggestion(input, name) {
-    const range = currentTokenRange(input);
-    const head = input.value.slice(0, range.start);
-    const tail = input.value.slice(range.end);
-    input.value = head + (head.trim() ? ' ' : '') + name + tail;
-    notifyEdit(input);
-  }
-
-  function hideSuggestions(input) {
-    const kind = input === tagsEl ? 'tags' : 'authors';
-    LIBS[kind].suggest.classList.remove('open');
-  }
-
-  // ============ 4c. ПОПАП АННОТАЦИИ АВТОРА ============
-  let noteTimer = null;
-
-  function showNote(chip, note) {
-    clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => {
-      const rect = chip.getBoundingClientRect();
-      notePopupEl.textContent = note;
-      notePopupEl.style.display = 'block';
-      notePopupEl.style.left = Math.round(rect.left) + 'px';
-      notePopupEl.style.top = Math.round(rect.bottom + 6) + 'px';
-    }, 300);
-  }
-
-  function hideNote() {
-    clearTimeout(noteTimer);
-    notePopupEl.style.display = 'none';
-  }
-
-  // ============ 4d. РЕДАКТИРОВАНИЕ АВТОРА ============
-  function openAuthorEdit(name) {
-    const entry = readLib(AUTHORS_LIB_KEY).filter(e => e.author === name)[0];
-    if (!entry) return;
-    editTarget = name;
-    authorEditNameEl.value = entry.author;
-    authorEditNoteEl.value = entry.note || '';
-    errAuthorEditEl.textContent = '';
-    showError('errAuthorEdit', false);
-    authorModalEl.classList.add('open');
-    authorEditNameEl.focus();
-  }
-
-  function closeAuthorEdit() {
-    editTarget = null;
-    authorModalEl.classList.remove('open');
-  }
-
-  function saveAuthorEdit() {
-    const list = readLib(AUTHORS_LIB_KEY);
-    const entry = list.filter(e => e.author === editTarget)[0];
-    if (!entry) { closeAuthorEdit(); return; }
-
-    const newName = authorEditNameEl.value.trim();
-    if (!newName) {
-      errAuthorEditEl.textContent = 'Имя автора не может быть пустым';
-      showError('errAuthorEdit', true);
-      return;
-    }
-    if (/\s{2,}/.test(newName)) {
-      errAuthorEditEl.textContent = 'Два пробела подряд внутри имени недопустимы';
-      showError('errAuthorEdit', true);
-      return;
-    }
-
-    const renamed = newName !== editTarget;
-    if (renamed && list.some(e => e.author === newName)) {
-      errAuthorEditEl.textContent = 'Такой автор уже есть в библиотеке';
-      showError('errAuthorEdit', true);
-      return;
-    }
-    if (renamed && !window.confirm('Имя автора входит в опубликованные статьи. Переименование повлияет только на будущие посты. Продолжить?')) return;
-
-    entry.author = newName;
-    entry.note = authorEditNoteEl.value.trim();
-    writeLib(AUTHORS_LIB_KEY, list);
+  btnReset.addEventListener('click', () => {
+    PERSIST.forEach(id => { try { localStorage.removeItem(STORAGE_NS + id); } catch (e) {} });
+    authorsEl.value = 'wikipedia'; // по умолчанию
+    tagsEl.value = '';
+    pinEl.value = '0';
+    draftEl.value = 'false';
+    tocEl.value = 'true';
+    langEl.value = 'ru';
+    abbrEl.value = '';
+    // Библиотеки *_lib и used_abbrlinks НЕ трогаем — только память полей.
+    renderLib('tags');
     renderLib('authors');
-    closeAuthorEdit();
-  }
+    hideSuggest('tags');
+    hideSuggest('authors');
+    setStatus('success', 'Память очищена — поля по умолчанию (автор: wikipedia).');
+  });
 
-  // ============ 4e. СЧЁТЧИКИ (только «Скачать .md») ============
-  // Нового значения не было — создаётся кнопка со счётчиком 1,
-  // существовало — +1. Дубли внутри поля считаются один раз.
-  function bumpLibrary(kind, names) {
-    const cfg = LIBS[kind];
-    const unique = [];
-    names.forEach(name => { if (!unique.includes(name)) unique.push(name); });
-    if (!unique.length) return;
-
-    const list = readLib(cfg.key);
-    unique.forEach(name => {
-      const found = list.filter(e => e[cfg.nameField] === name)[0];
-      if (found) {
-        found.count += 1;
-      } else {
-        const entry = {};
-        entry[cfg.nameField] = name;
-        entry.count = 1;
-        if (kind === 'authors') entry.note = '';
-        list.push(entry);
-      }
-    });
-    writeLib(cfg.key, list);
-    renderLib(kind);
-  }
-
-  // ============ 5. КОНВЕРТЕР HTML -> MARKDOWN ============
+  // ============ 4. КОНВЕРТЕР HTML -> MARKDOWN ============
   // Запускается только если в тексте реально есть HTML-теги.
   function hasHtmlTags(text) {
     return /<[a-zA-Z][^>]*>/.test(text);
@@ -656,7 +372,7 @@
   // Ограничение: случай "*: ..." (пунктуация сразу после открывающего маркера)
   // не трогаем — иначе вернётся слипание выделений, которое мы только что убрали.
   function normalizePunctuation(text) {
-    return text.replace(/[ 	]+([,;:.!?…])/g, '$1');
+    return text.replace(/[ \t]+([,;:.!?…])/g, '$1');
   }
 
   // Инлайн-код -> `...`. Значимые пробелы по краям выносятся ЗА кавычки:
@@ -713,7 +429,7 @@
         a.outerHTML = imgMd ? '[' + imgMd[0] + '](' + href + ')' : a.innerHTML;
         return;
       }
-      // Краевые пробелы выносим ЗА скобки: <a>слово </a>далее -> "[слово](href) далее",
+      // Краевые пробелы выносим ЗА скобки: <a>слово </a>далее -> "слово далее",
       // иначе текст ссылки слипался со следующим словом.
       const raw = a.textContent;
       const lead = raw.match(/^\s*/)[0];
@@ -766,7 +482,7 @@
     return normalizePunctuation(doc.body.textContent.replace(/\n{3,}/g, '\n\n')).trim();
   }
 
-  // ============ 6. СБОР ДАННЫХ ============
+  // ============ 5. СБОР ДАННЫХ ============
   function getTemplateData() {
     const title = titleEl.value.trim();
     const abbrRaw = abbrEl.value.trim();
@@ -782,8 +498,6 @@
 
     if (!title) throw new Error('Заголовок обязателен');
     if (!body) throw new Error('Контент обязателен');
-    if (hasDoubleSpace(tagsEl.value)) throw new Error('Два пробела подряд внутри тега недопустимы');
-    if (hasDoubleSpace(authorsEl.value)) throw new Error('Два пробела подряд внутри имени автора недопустимы');
     if (abbrRaw && !abbrValid) throw new Error('Abbrlink невалиден: только строчные a-z, 0-9, дефис');
     // abbrlink опционален; если введён — должен быть уникальным (память использованных)
     if (abbrValid && getUsedAbbrlinks().includes(abbrRaw))
@@ -810,7 +524,7 @@
     return { title, abbrRaw, abbrValid, slug, authors, tags, draft, pin, toc, lang, body, published, now, converted, filename };
   }
 
-  // ============ 7. FRONTMATTER ============
+  // ============ 6. FRONTMATTER ============
   // Порядок ключей строго по ТЗ: title, abbrlink, published, updated, tags,
   // draft, pin, toc, lang, authorIds. description не выводится никогда.
   // Исключение: abbrlink пуст или невалиден -> ключ abbrlink: не появляется вовсе.
@@ -842,7 +556,7 @@
     return fmLines.join('\n') + '\n\n' + data.body;
   }
 
-  // ============ 8. ВАЛИДАЦИЯ И КНОПКИ ============
+  // ============ 7. ВАЛИДАЦИЯ И КНОПКИ ============
   function updateFilenamePreview() {
     const title = titleEl.value.trim();
     // Имя файла всегда = slug заголовка; abbrlink в имени файла не участвует.
@@ -860,8 +574,8 @@
     const abbrOk = isAbbrOk(abbrEl.value.trim());
     const publishedOk = PUBLISHED_RE.test(publishedEl.value.trim());
     const contentOk = contentEl.value.trim().length > 0;
-    const tagsOk = !hasDoubleSpace(tagsEl.value);
-    const authorsOk = !hasDoubleSpace(authorsEl.value);
+    const tagsOk = noDoubleSpace(tagsEl.value);
+    const authorsOk = noDoubleSpace(authorsEl.value);
     btnGen.disabled = !(titleOk && abbrOk && publishedOk && contentOk && tagsOk && authorsOk);
   }
 
@@ -879,12 +593,10 @@
     validateField(abbrEl, v => isAbbrOk(v), 'errAbbrlink');
     validateField(publishedEl, v => PUBLISHED_RE.test(v), 'errPublished');
     validateField(contentEl, v => v.length > 0, 'errContent');
-    validateField(tagsEl, v => !hasDoubleSpace(v), 'errTags');
-    validateField(authorsEl, v => !hasDoubleSpace(v), 'errAuthors');
+    validateField(tagsEl, v => noDoubleSpace(v), 'errTags');
+    validateField(authorsEl, v => noDoubleSpace(v), 'errAuthors');
     updateFilenamePreview();
     checkFormValidity();
-    renderLib('tags');
-    renderLib('authors');
   }
 
   [titleEl, abbrEl, contentEl].forEach(el => {
@@ -903,43 +615,9 @@
     refreshAll();
   });
 
-  [tagsEl, authorsEl].forEach(el => {
-    el.addEventListener('input', () => {
-      invalidateResult();
-      refreshAll();
-      updateSuggestions(el);
-    });
-    el.addEventListener('change', () => {
-      invalidateResult();
-      refreshAll();
-    });
-    el.addEventListener('blur', () => {
-      // небольшая задержка: иначе список закроется раньше, чем сработает выбор
-      setTimeout(() => hideSuggestions(el), 150);
-    });
-  });
-
-  [pinEl, draftEl, tocEl, langEl].forEach(el => {
+  [authorsEl, tagsEl, pinEl, draftEl, tocEl, langEl].forEach(el => {
     el.addEventListener('input', invalidateResult);
     el.addEventListener('change', invalidateResult);
-  });
-
-  tagsMoreEl.addEventListener('click', () => {
-    libExpanded.tags = !libExpanded.tags;
-    renderLib('tags');
-  });
-  authorsMoreEl.addEventListener('click', () => {
-    libExpanded.authors = !libExpanded.authors;
-    renderLib('authors');
-  });
-
-  authorEditSaveEl.addEventListener('click', saveAuthorEdit);
-  authorEditCancelEl.addEventListener('click', closeAuthorEdit);
-  authorModalEl.addEventListener('click', (e) => {
-    if (e.target === authorModalEl) closeAuthorEdit();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && authorModalEl.classList.contains('open')) closeAuthorEdit();
   });
 
   // Вставка из буфера: если в clipboard есть HTML — вставляем его в позицию курсора
@@ -955,7 +633,7 @@
     contentEl.dispatchEvent(new Event('input'));
   });
 
-  // ============ 9. ДЕЙСТВИЯ ============
+  // ============ 8. ДЕЙСТВИЯ ============
   btnGen.addEventListener('click', () => {
     try {
       const data = getTemplateData();
@@ -973,12 +651,11 @@
       // abbrlink успешно использован — заносим в память использованных (уникальность)
       if (data.abbrValid) markAbbrlinkUsed(data.abbrRaw);
 
-      // Счётчики библиотек начисляются ТОЛЬКО при скачивании, один раз на результат.
-      // «Создать .md» их не трогает: после генерации можно править поля и генерировать снова.
-      countersApplied = false;
-
       // Скачивание: Blob -> ссылка в DOM -> click -> отложенный revoke
       btnDl.onclick = () => {
+        // Счётчики библиотек растут ТОЛЬКО здесь, в момент «Скачать .md».
+        // «Создать .md» и «Копировать в буфер» счётчики не меняют.
+        accrueCounters();
         const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -988,14 +665,6 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        if (!countersApplied) {
-          countersApplied = true;
-          bumpLibrary('tags', data.tags);
-          // Пустое поле авторов: в frontmatter уйдёт wikipedia, но в библиотеке
-          // ничего не создаётся и счётчики не меняются.
-          bumpLibrary('authors', splitList(authorsEl.value));
-        }
       };
 
       // file:// — небезопасный контекст: clipboard может отказать, тогда execCommand
@@ -1026,25 +695,264 @@
     }
   });
 
-  btnReset.addEventListener('click', () => {
-    // Библиотеки тегов и авторов кнопка не трогает — только память полей.
-    PERSIST.forEach(id => { try { localStorage.removeItem(STORAGE_NS + id); } catch (e) {} });
-    authorsEl.value = 'wikipedia'; // по умолчанию
-    tagsEl.value = '';
-    pinEl.value = '0';
-    draftEl.value = 'false';
-    tocEl.value = 'true';
-    langEl.value = 'ru';
-    abbrEl.value = '';
-    refreshAll();
-    setStatus('success', 'Память очищена — поля по умолчанию (автор: wikipedia). Библиотеки тегов и авторов сохранены.');
-  });
+  // ============ БИБЛИОТЕКИ ТЕГОВ И АВТОРОВ (1.2.0) ============
+  // Инвентарный учёт метаданных блога: теги/авторы + счётчики применений.
+  // Начисление — только при «Скачать .md»; «Очистить память» библиотеки не трогает.
+  const TAGS_LIB_KEY = STORAGE_NS + 'tags_lib';
+  const AUTHORS_LIB_KEY = STORAGE_NS + 'authors_lib';
+  const LIB_VISIBLE = 30;
+  const libExpanded = { tags: false, authors: false };
+  let editingAuthor = null;
+  let noteTimer = null;
 
-  // ============ 10. ИНИЦИАЛИЗАЦИЯ ============
+  const tagsSuggestEl = document.getElementById('tagsSuggest');
+  const authorsSuggestEl = document.getElementById('authorsSuggest');
+  const tagsLibListEl = document.getElementById('tagsLibList');
+  const authorsLibListEl = document.getElementById('authorsLibList');
+  const tagsLibMoreEl = document.getElementById('tagsLibMore');
+  const authorsLibMoreEl = document.getElementById('authorsLibMore');
+  const authorEditPanelEl = document.getElementById('authorEditPanel');
+  const authorEditNameEl = document.getElementById('authorEditName');
+  const authorEditNoteEl = document.getElementById('authorEditNote');
+  const authorEditErrEl = document.getElementById('authorEditErr');
+  const notePopupEl = document.getElementById('notePopup');
+
+  function loadLib(key) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveLib(key, arr) {
+    try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
+  }
+  function tokensOf(value) {
+    return String(value).split(',').map(t => t.trim()).filter(Boolean);
+  }
+  function uniqueTokens(value) {
+    const seen = [];
+    tokensOf(value).forEach(t => { if (seen.indexOf(t) < 0) seen.push(t); });
+    return seen;
+  }
+  // Нормализации НЕТ: регистр сохраняется, сравнение точное.
+  // Два пробела подряд внутри токена недопустимы (блокирует «Создать .md»).
+  function noDoubleSpace(value) {
+    return tokensOf(value).every(t => !/ {2,}/.test(t));
+  }
+  function libKind(kind) {
+    return kind === 'tags'
+      ? { key: TAGS_LIB_KEY, field: 'tag', input: tagsEl, list: tagsLibListEl, more: tagsLibMoreEl, suggest: tagsSuggestEl }
+      : { key: AUTHORS_LIB_KEY, field: 'author', input: authorsEl, list: authorsLibListEl, more: authorsLibMoreEl, suggest: authorsSuggestEl };
+  }
+  function sortedLib(kind) {
+    const cfg = libKind(kind);
+    const arr = loadLib(cfg.key).slice();
+    arr.sort((a, b) => (b.count - a.count) || String(a[cfg.field]).localeCompare(String(b[cfg.field]), 'ru'));
+    return arr;
+  }
+  function insertToken(input, name) {
+    if (uniqueTokens(input.value).indexOf(name) >= 0) return;
+    const cur = input.value.replace(/\s+$/, '').replace(/,\s*$/, '');
+    input.value = cur ? cur + ', ' + name : name;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+  }
+  function renderLib(kind) {
+    const cfg = libKind(kind);
+    const arr = sortedLib(kind);
+    const inField = uniqueTokens(cfg.input.value);
+    cfg.list.textContent = '';
+    const expanded = libExpanded[kind];
+    const shown = expanded ? arr : arr.slice(0, LIB_VISIBLE);
+    shown.forEach(rec => {
+      const name = rec[cfg.field];
+      const wrap = document.createElement('div');
+      wrap.className = 'lib-btn';
+      const main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'lib-main';
+      const nm = document.createElement('span');
+      nm.className = 'lib-name';
+      nm.textContent = name;
+      const ct = document.createElement('span');
+      ct.className = 'lib-count';
+      ct.textContent = String(rec.count);
+      main.appendChild(nm);
+      main.appendChild(ct);
+      // Гаснет только основная зона; крестик и «Редактировать» остаются активными.
+      if (inField.indexOf(name) >= 0) main.disabled = true;
+      main.addEventListener('click', () => insertToken(cfg.input, name));
+      wrap.appendChild(main);
+      if (kind === 'authors') {
+        main.addEventListener('mouseenter', () => showNote(rec, main));
+        main.addEventListener('mouseleave', hideNote);
+        const ed = document.createElement('button');
+        ed.type = 'button';
+        ed.className = 'lib-edit';
+        ed.title = 'Редактировать';
+        ed.textContent = '✎';
+        ed.addEventListener('click', () => openAuthorEdit(name));
+        wrap.appendChild(ed);
+      }
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'lib-del';
+      del.title = 'Удалить из библиотеки';
+      del.textContent = '×';
+      del.addEventListener('click', () => removeLibRec(kind, name));
+      wrap.appendChild(del);
+      cfg.list.appendChild(wrap);
+    });
+    if (arr.length === 0) {
+      const em = document.createElement('div');
+      em.className = 'lib-empty';
+      em.textContent = 'Библиотека пуста — записи появятся после «Скачать .md».';
+      cfg.list.appendChild(em);
+    }
+    const rest = arr.length - LIB_VISIBLE;
+    if (rest > 0) {
+      cfg.more.style.display = '';
+      cfg.more.textContent = expanded ? 'Скрыть' : 'Показать ещё ' + rest;
+    } else {
+      cfg.more.style.display = 'none';
+    }
+  }
+  function removeLibRec(kind, name) {
+    if (!confirm('Удалить «' + name + '» из библиотеки? Счётчик использования будет потерян.')) return;
+    const cfg = libKind(kind);
+    const arr = loadLib(cfg.key).filter(r => r[cfg.field] !== name);
+    saveLib(cfg.key, arr);
+    renderLib(kind);
+  }
+  // Начисление счётчиков: каждый клик «Скачать .md» учитывает уникальные токены поля.
+  // Авторы читаются по СЫРОМУ значению до подстановки wikipedia: пустое поле ->
+  // подстановка только во frontmatter, библиотека и счётчики не трогаются.
+  function accrueCounters() {
+    const tLib = loadLib(TAGS_LIB_KEY);
+    uniqueTokens(tagsEl.value).forEach(t => {
+      const rec = tLib.find(r => r.tag === t);
+      if (rec) rec.count++; else tLib.push({ tag: t, count: 1 });
+    });
+    saveLib(TAGS_LIB_KEY, tLib);
+    const aRaw = authorsEl.value.trim();
+    if (aRaw) {
+      const aLib = loadLib(AUTHORS_LIB_KEY);
+      uniqueTokens(authorsEl.value).forEach(a => {
+        const rec = aLib.find(r => r.author === a);
+        if (rec) rec.count++; else aLib.push({ author: a, count: 1, note: '' });
+      });
+      saveLib(AUTHORS_LIB_KEY, aLib);
+    }
+    renderLib('tags');
+    renderLib('authors');
+  }
+  // --- выпадающий список совпадений при наборе и вставке ---
+  function currentToken(value) {
+    const idx = value.lastIndexOf(',');
+    return (idx >= 0 ? value.slice(idx + 1) : value).trim();
+  }
+  function updateSuggest(kind) {
+    const cfg = libKind(kind);
+    const tok = currentToken(cfg.input.value);
+    cfg.suggest.textContent = '';
+    cfg.suggest.classList.remove('open');
+    if (!tok) return;
+    const matches = loadLib(cfg.key).filter(r => {
+      const n = r[cfg.field];
+      return n.indexOf(tok) >= 0 && n !== tok;
+    }).slice(0, 8);
+    if (!matches.length) return;
+    matches.forEach(r => {
+      const n = r[cfg.field];
+      const row = document.createElement('div');
+      row.textContent = n;
+      row.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const val = cfg.input.value;
+        const idx = val.lastIndexOf(',');
+        const head = idx >= 0 ? val.slice(0, idx + 1) + ' ' : '';
+        cfg.input.value = head + n;
+        cfg.input.dispatchEvent(new Event('input'));
+        cfg.input.dispatchEvent(new Event('change'));
+        cfg.suggest.classList.remove('open');
+      });
+      cfg.suggest.appendChild(row);
+    });
+    cfg.suggest.classList.add('open');
+  }
+  function hideSuggest(kind) { libKind(kind).suggest.classList.remove('open'); }
+  // --- аннотация автора: попап с задержкой 300 мс, скрытие мгновенное ---
+  function showNote(rec, anchor) {
+    if (!rec.note) return;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      const r = anchor.getBoundingClientRect();
+      notePopupEl.textContent = rec.note;
+      notePopupEl.style.display = 'block';
+      let top = r.top - notePopupEl.offsetHeight - 8;
+      if (top < 4) top = r.bottom + 8;
+      notePopupEl.style.left = Math.max(4, r.left) + 'px';
+      notePopupEl.style.top = top + 'px';
+    }, 300);
+  }
+  function hideNote() {
+    clearTimeout(noteTimer);
+    notePopupEl.style.display = 'none';
+  }
+  // --- редактирование автора: имя + аннотация, запрет переименования в существующее ---
+  function openAuthorEdit(name) {
+    const rec = loadLib(AUTHORS_LIB_KEY).find(r => r.author === name);
+    if (!rec) return;
+    editingAuthor = name;
+    authorEditNameEl.value = rec.author;
+    authorEditNoteEl.value = rec.note || '';
+    authorEditErrEl.classList.remove('visible');
+    authorEditPanelEl.classList.add('open');
+    authorEditNameEl.focus();
+  }
+  function closeAuthorEdit() {
+    editingAuthor = null;
+    authorEditPanelEl.classList.remove('open');
+  }
+  function saveAuthorEdit() {
+    const newName = authorEditNameEl.value.trim();
+    const newNote = authorEditNoteEl.value;
+    if (!newName || !noDoubleSpace(newName)) {
+      authorEditErrEl.textContent = 'Имя обязательно; два пробела подряд недопустимы.';
+      authorEditErrEl.classList.add('visible');
+      return;
+    }
+    const arr = loadLib(AUTHORS_LIB_KEY);
+    if (newName !== editingAuthor && arr.some(r => r.author === newName)) {
+      authorEditErrEl.textContent = 'такой автор уже есть';
+      authorEditErrEl.classList.add('visible');
+      return;
+    }
+    if (!confirm('Имя автора входит в опубликованные статьи. Переименование повлияет только на будущие посты. Сохранить?')) return;
+    const rec = arr.find(r => r.author === editingAuthor);
+    if (rec) { rec.author = newName; rec.note = newNote; }
+    saveLib(AUTHORS_LIB_KEY, arr);
+    closeAuthorEdit();
+    renderLib('authors');
+  }
+  function initLibraries() {
+    ['tags', 'authors'].forEach(kind => {
+      const cfg = libKind(kind);
+      cfg.input.addEventListener('input', () => { updateSuggest(kind); renderLib(kind); });
+      cfg.input.addEventListener('blur', () => { setTimeout(() => hideSuggest(kind), 150); });
+      cfg.more.addEventListener('click', () => { libExpanded[kind] = !libExpanded[kind]; renderLib(kind); });
+      renderLib(kind);
+    });
+    document.getElementById('authorEditSave').addEventListener('click', saveAuthorEdit);
+    document.getElementById('authorEditCancel').addEventListener('click', closeAuthorEdit);
+  }
+
+  // ============ 9. ИНИЦИАЛИЗАЦИЯ ============
   restoreFields();
   refreshAll();
+  initLibraries();
 
-  // ============ 11. САМОПРОВЕРКА МЕТКИ СБОРКИ ============
+  // ============ 10. САМОПРОВЕРКА МЕТКИ СБОРКИ ============
   // Экранное значение бейджа сверяется с комментарием <!-- build: X.Y.Z --> в <head>.
   // Читаем textContent ДО любого сравнения; при расхождении — красим бейдж и console.warn.
   (() => {
