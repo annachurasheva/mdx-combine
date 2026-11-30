@@ -9,6 +9,20 @@
       "webRoot": "${workspaceFolder}",
       "sourceMaps": false,
       "trace": false
+    },
+    {
+      "name": "Комбайн в Edge (порт 9230, профиль MDX)",
+      "type": "pwa-msedge",
+      "request": "launch",
+      "file": "${workspaceFolder}/src/mdx-combine.html",
+      "webRoot": "${workspaceFolder}",
+      "runtimeArgs": [
+        "--remote-debugging-port=9230",
+        "--no-first-run",
+        "--no-default-browser-check"
+      ],
+      "userDataDir": "C:\\Users\\An\\serv6675\\Edge_test_v21",
+      "sourceMaps": false
     }
   ]
 }
