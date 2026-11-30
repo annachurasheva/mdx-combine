@@ -22,5 +22,11 @@
   },
   "[html]": {
     "editor.defaultFormatter": "vscode.html-language-features"
-  }
+  },
+  "code-runner.executorMap": {
+    "powershell": "pwsh -NoProfile -ExecutionPolicy Bypass -File"
+  },
+  "code-runner.runInTerminal": true,
+  "code-runner.saveFileBeforeRun": true,
+  "terminal.integrated.defaultProfile.windows": "PowerShell"
 }
