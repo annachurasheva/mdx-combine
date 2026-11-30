@@ -71,14 +71,42 @@ try {
         $ws = [System.Net.WebSockets.ClientWebSocket]::new()
         $cts = [System.Threading.CancellationTokenSource]::new(6000)
         $ws.ConnectAsync([Uri]$ver.webSocketDebuggerUrl, $cts.Token).GetAwaiter().GetResult()
-        $cmd = '{"id":1,"method":"Browser.setDownloadBehavior","params":{"behavior":"allow","downloadPath":"' + $PostsDir + '","eventsEnabled":true}}'
-        $seg = [ArraySegment[byte]]::new([Text.Encoding]::UTF8.GetBytes($cmd))
+        # JSON собираем через ConvertTo-Json: ручная склейка строки с кавычками —
+        # источник невалидного запроса, который порт молча отклоняет.
+        $payload = @{
+            id     = 1
+            method = 'Browser.setDownloadBehavior'
+            params = @{
+                behavior      = 'allow'
+                downloadPath  = $PostsDir
+                eventsEnabled = $true
+            }
+        } | ConvertTo-Json -Depth 5 -Compress
+
+        $ws = [System.Net.WebSockets.ClientWebSocket]::new()
+        $cts = [System.Threading.CancellationTokenSource]::new(6000)
+        $ws.ConnectAsync([Uri]$ver.webSocketDebuggerUrl, $cts.Token).GetAwaiter().GetResult()
+        $seg = [ArraySegment[byte]]::new([Text.Encoding]::UTF8.GetBytes($payload))
         $ws.SendAsync($seg, [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $cts.Token).GetAwaiter().GetResult()
-        $buf = [byte[]]::new(4096)
-        $rseg = [ArraySegment[byte]]::new($buf)
-        $null = $ws.ReceiveAsync($rseg, $cts.Token).GetAwaiter().GetResult()
+
+        # Ответ читаем целиком и проверяем на error: раньше ответ не разбирался,
+        # и скрипт печатал «маршрут настроен» даже когда порт команду отклонил.
+        $buffer = [byte[]]::new(8192)
+        $sb = [Text.StringBuilder]::new()
+        do {
+            $rseg = [ArraySegment[byte]]::new($buffer)
+            $res = $ws.ReceiveAsync($rseg, $cts.Token).GetAwaiter().GetResult()
+            [void]$sb.Append([Text.Encoding]::UTF8.GetString($buffer, 0, $res.Count))
+        } while (-not $res.EndOfMessage)
         $ws.CloseAsync([System.Net.WebSockets.WebSocketCloseStatus]::NormalClosure, "ok", $cts.Token).GetAwaiter().GetResult()
-        Write-Host "[INFO] Маршрут продукта: $PostsDir (без диалога сохранения)" -ForegroundColor Green
+
+        $reply = $sb.ToString() | ConvertFrom-Json
+        if ($reply.error) {
+            Write-Host "[WARN] Порт отклонил маршрут: $($reply.error.message). Файл уйдёт в загрузки Edge." -ForegroundColor Yellow
+        } else {
+            Write-Host "[INFO] Маршрут продукта настроен: $PostsDir" -ForegroundColor Green
+            Write-Host "       (это папка блога astro-theme-retypeset, НЕ mdx-combine)" -ForegroundColor DarkGray
+        }
     } else {
         Write-Host "[WARN] CDP не ответил — маршрут по настройкам профиля." -ForegroundColor Yellow
     }
