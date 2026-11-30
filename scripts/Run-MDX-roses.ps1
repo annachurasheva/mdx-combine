@@ -1,6 +1,8 @@
-# Run-MDX-roses.ps1 — чистый Edge c CDP для тестов mdx-combine (ветка qwen-coder-roses)
-# Профиль и порт те же, что в main: закладки, входы в аккаунты и куки общие.
-# Память полей при этом раздельная — комбайн ветки пишет в localStorage с префиксом mdxc:roses:
+# Run-MDX-roses.ps1 — Edge с CDP-портом для ветки qwen-coder-roses-v2-1
+# Профиль отдельный: C:\Users\An\serv6675\Edge_test_v21 — закладок, входов в аккаунты
+# и куки профиля main в нём нет. Память комбайна при этом в своём пространстве имён
+# (localStorage с префиксом mdxc:roses:), поэтому с main не пересекается.
+# Нужен общий профиль — запускать с параметром: -ProfileDir "C:\Users\An\serv6675\Edge_test_mdx-combine"
 #Requires -Version 7.0
 
 param(

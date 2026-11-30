@@ -1,21 +1,20 @@
-// Доставка собранного поста через открытый CDP-порт Edge.
-// Порт — пульт: нажимаем штатную «Скачать .md» (счётчики начисляются как при ручном
-// клике), файл падает в inbox/, затем штатный promote.mjs валидирует и переносит в posts.
-// Комбайн не меняется. Зависимостей нет: Node >= 22 (встроенные fetch и WebSocket).
-import { spawnSync } from 'node:child_process'
+// Доставка продукта через открытый CDP-порт Edge.
+// Порт — пульт: скрипт нажимает штатную «Скачать .md» в открытой вкладке, а браузер
+// сохраняет файл туда, куда направлен маршрут — в posts/ Astro-проекта.
+// promote.mjs в этой цепочке НЕ участвует: проверка файла — штатная сборка Astro (Ctrl+B).
+// Зависимостей нет: Node >= 22 (встроенные fetch и WebSocket).
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import process from 'node:process'
 
 const PORT = Number(process.env.MDX_CDP_PORT || 9230)
-const ROOT = process.env.MDX_PROJECT_ROOT || 'C:/astro-projects/mdx-combine'
-const INBOX = join(ROOT, 'inbox')
+const POSTS = process.env.MDX_POSTS_DIR || 'C:/astro-projects/astro-theme-retypeset/src/content/posts'
 const TIMEOUT = 20000
 
 const die = (s) => { console.error('ERROR: ' + s); process.exit(1) }
 
 if (typeof WebSocket === 'undefined')
-  die('Нужен Node >= 22 (встроенный WebSocket). Либо используйте ручную «Скачать» + «Доставка».')
+  die('Нужен Node >= 22 (встроенный WebSocket). Либо нажмите «Скачать .md» в браузере вручную.')
 
 async function getJson(p) {
   const r = await fetch('http://127.0.0.1:' + PORT + p)
@@ -67,7 +66,7 @@ async function main() {
 
   const page = makeClient(await connect(tab.webSocketDebuggerUrl))
 
-  // Свежесть: «Скачать» активна только после «Создать» и до правок формы.
+  // Свежесть: «Скачать» активна только после «Создать .md» и до правок формы.
   const probe = await page.call('Runtime.evaluate', {
     expression: "(function(){var d=document.getElementById('btnDl');var f=document.getElementById('filename');return JSON.stringify({ready:!!d&&d.disabled===false,slug:f?f.value:''});})()",
     returnByValue: true
@@ -77,10 +76,10 @@ async function main() {
   if (!state.slug) die('Пустое имя файла — заполните заголовок.')
   const expected = state.slug + '.md'
 
-  // Браузерный уровень: загрузки в inbox + событие завершения.
+  // Маршрут: загрузки идут прямо в posts/ Astro-проекта, без диалога сохранения.
   const ver = await getJson('/json/version')
   const browser = makeClient(await connect(ver.webSocketDebuggerUrl))
-  await browser.call('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: INBOX, eventsEnabled: true })
+  await browser.call('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: POSTS, eventsEnabled: true })
 
   const done = new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('загрузка не завершилась за ' + TIMEOUT / 1000 + ' с')), TIMEOUT)
@@ -95,14 +94,12 @@ async function main() {
   await page.call('Runtime.evaluate', { expression: "document.getElementById('btnDl').click()" })
   await done
 
-  try { await access(join(INBOX, expected)) }
-  catch { die('Файл ' + expected + ' не появился в inbox/. Проверьте папку загрузок профиля и коллизию имён.') }
-  console.log('Скачано: ' + expected)
+  try { await access(join(POSTS, expected)) }
+  catch { die('Файл ' + expected + ' не появился в ' + POSTS + '. Проверьте коллизию имён и права на папку.') }
 
-  // Штатный валидатор и перенос в Astro-проект.
-  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'promote.mjs')], { cwd: ROOT, stdio: 'inherit' })
   browser.close(); page.close()
-  process.exit(r.status == null ? 1 : r.status)
+  console.log('Сохранено: ' + join(POSTS, expected))
+  console.log('Дальше — сборка Astro (Ctrl+B в проекте блога).')
 }
 
 main().catch((e) => die(e.message))

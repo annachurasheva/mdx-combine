@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <!-- build: 1.2.1 -->
+  <!-- build: 1.2.2 -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MDX-комбайн · розы - ветка qwen-coder-roses-v2-1</title>
@@ -75,7 +75,7 @@
 <body>
 
 <div class="container">
-  <h1>MDX-комбайн · розы - ветка qwen-coder-roses</h1><span class="build-badge" id="buildStamp">build: 1.2.1</span>
+  <h1>MDX-комбайн · розы - ветка qwen-coder-roses</h1><span class="build-badge" id="buildStamp">build: 1.2.2</span>
   <p>Генератор постов для Astro/Retypeset: frontmatter по ТЗ + конвертация HTML в Markdown. Защита от пустых полей, память повторяющихся полей.</p>
 
   <div class="hint">
@@ -338,7 +338,7 @@
   }
 
   function normalizePunctuation(text) {
-    return text.replace(/[ \t]+([,;:.!?…])/g, '$1');
+    return text.replace(/[ 	]+([,;:.!?…])/g, '$1');
   }
 
   function inlineCode(el) {
@@ -548,7 +548,21 @@
     refreshAll();
   });
 
-  [authorsEl, tagsEl, pinEl, draftEl, tocEl, langEl].forEach(el => {
+  // Теги и авторы: пересчитываем форму сразу при вводе.
+  // Иначе «Создать .md» остаётся активной при двух пробелах подряд в теге,
+  // и ошибка вылезает только по клику — вместо того чтобы гасить кнопку.
+  [tagsEl, authorsEl].forEach(el => {
+    el.addEventListener('input', () => {
+      invalidateResult();
+      refreshAll();
+    });
+    el.addEventListener('change', () => {
+      invalidateResult();
+      refreshAll();
+    });
+  });
+
+  [pinEl, draftEl, tocEl, langEl].forEach(el => {
     el.addEventListener('input', invalidateResult);
     el.addEventListener('change', invalidateResult);
   });

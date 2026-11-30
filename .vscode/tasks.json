@@ -41,22 +41,6 @@
       }
     },
     {
-      "label": "Доставка: .md в Astro-проект",
-      "type": "shell",
-      "command": "node",
-      "args": ["scripts/promote.mjs"],
-      "options": { "cwd": "${workspaceFolder}" },
-      "group": "build",
-      "problemMatcher": {
-        "owner": "mdx-posts",
-        "fileLocation": "absolute",
-        "pattern": {
-          "regexp": "^(.+):(\\d+):(\\d+):\\s+(ERROR|WARN)\\s+(.+)$",
-          "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
-        }
-      }
-    },
-    {
       "label": "Доставка: CDP → Astro-проект",
       "type": "shell",
       "command": "node",
@@ -71,12 +55,6 @@
           "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
         }
       }
-    },
-    {
-      "label": "Комплекс: линтер → доставка",
-      "dependsOrder": "sequence",
-      "dependsOn": ["Проверка: линтер комбайна", "Доставка: .md в Astro-проект"],
-      "problemMatcher": []
     },
     {
       "label": "Комплекс: линтер → CDP-доставка",
