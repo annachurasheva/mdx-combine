@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <!-- build: 1.2.0 -->
+  <!-- build: 1.2.1 -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MDX-комбайн · розы - ветка qwen-coder-roses-v2</title>
+  <title>MDX-комбайн · розы - ветка qwen-coder-roses-v2-1</title>
   <style>
     :root { --primary: #2c3e50; --success: #27ae60; --error: #c0392b; --bg: #f4f6f8; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); padding: 2rem; }
     .container { max-width: 1000px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
     h1 { display: inline; margin-right: 0.75rem; }
     .build-badge { display: inline-block; vertical-align: middle; background: #eaf2f8; color: var(--primary); border: 1px solid #d4e6f1; border-radius: 4px; padding: 0.15rem 0.5rem; font-size: 0.85rem; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
     .card { background: #f9f9f9; padding: 1rem; border-radius: 6px; border: 1px solid #eee; }
     label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #333; }
     input, textarea, select { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; transition: border 0.2s; font-family: inherit; }
@@ -34,7 +33,6 @@
     .status.success { background: #d4edda; color: #155724; display: block; }
     .status.error { background: #f8d7da; color: #721c24; display: block; }
     .hint { background: #e8f6f3; border-left: 4px solid #16a085; padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.9rem; margin-bottom: 1.5rem; margin-top: 1rem; }
-    /* === 1.2.0: трёхколоночная раскладка + библиотеки === */
     .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: start; }
     .col { display: flex; flex-direction: column; gap: 1rem; }
     .flags-card { margin-top: 1.5rem; }
@@ -65,24 +63,29 @@
     .author-edit.open { display: block; }
     .author-edit .warn { color: var(--error); font-size: 0.8rem; margin: 0.4rem 0; }
     .author-edit .row { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
+    .route-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.7rem; border-radius: 14px; font-size: 0.8rem; font-weight: 600; border: 1px solid #d4e6f1; background: #eef0f2; color: #5d6d7e; }
+    .route-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #95a5a6; }
+    .route-badge.port-open { background: #d4edda; border-color: #a9dfbf; color: #155724; }
+    .route-badge.port-open .dot { background: var(--success); }
+    .route-badge.saved-flash { animation: savedPulse 0.9s ease; }
+    @keyframes savedPulse { 0% { box-shadow: 0 0 0 0 rgba(39,174,96,0.5); } 100% { box-shadow: 0 0 0 12px rgba(39,174,96,0); } }
     @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .flags-row { flex-direction: column; } }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>MDX-комбайн · розы - ветка qwen-coder-roses</h1><span class="build-badge" id="buildStamp">build: 1.2.0</span>
+  <h1>MDX-комбайн · розы - ветка qwen-coder-roses</h1><span class="build-badge" id="buildStamp">build: 1.2.1</span>
   <p>Генератор постов для Astro/Retypeset: frontmatter по ТЗ + конвертация HTML в Markdown. Защита от пустых полей, память повторяющихся полей.</p>
 
   <div class="hint">
     <strong>description намеренно отсутствует</strong> — его формирует тема из <code>toc</code>.<br />
     <code>published</code> пишется как <code>YYYY-MM-DD</code> (без времени и Z — иначе сборка падает).<br />
     <code>abbrlink</code> оставите пустым — ключ <code>abbrlink:</code> в файл не попадёт; имя файла всегда = slug заголовка.<br />
-    Теги и авторы хранятся в localStorage браузера — ключи <code>mdxc:roses:tags_lib</code> и <code>mdxc:roses:authors_lib</code>; чистка — по инструкции KEYS.md .
+    Теги и авторы хранятся в localStorage браузера — ключи <code>mdxc:roses:tags_lib</code> и <code>mdxc:roses:authors_lib</code>; чистка — по отдельной инструкции.
   </div>
 
   <div class="cols">
-    <!-- Колонка 1: заголовок, дата, pin, abbrlink — каждое в своей .card -->
     <div class="col">
       <div class="card">
         <label for="title">Заголовок (title) *</label>
@@ -107,7 +110,6 @@
       </div>
     </div>
 
-    <!-- Колонка 2: только теги -->
     <div class="col">
       <div class="card">
         <label for="tags">Теги для Roses-crimea</label>
@@ -122,7 +124,6 @@
       </div>
     </div>
 
-    <!-- Колонка 3: только авторы -->
     <div class="col">
       <div class="card">
         <label for="authors">Авторы для Roses-crimea</label>
@@ -138,7 +139,6 @@
     </div>
   </div>
 
-  <!-- Флаги: три дропдауна в одной горизонтальной строке -->
   <div class="card flags-card">
     <div class="flags-row">
       <div>
@@ -159,21 +159,18 @@
     </div>
   </div>
 
-  <!-- 5: Контент -->
   <div class="card" style="margin-top:1.5rem">
     <label for="content">Контент (HTML или готовый Markdown) *</label>
     <textarea id="content" rows="12" placeholder="Скопируйте кусок страницы (Ctrl+C) и вставьте сюда — браузер передаст HTML с форматированием. Готовый Markdown остаётся как есть."></textarea>
     <div class="error-msg" id="errContent">Контент обязателен</div>
   </div>
 
-  <!-- 6: Имя файла (readonly, оно же имя скачиваемого файла) -->
   <div class="card" style="margin-top:1.5rem">
     <label for="filename">Имя файла (без расширения)</label>
     <input type="text" id="filename" placeholder="заполняется автоматически" readonly />
     <small>Имя файла всегда = slug заголовка: &lt;slug&gt;.md. abbrlink в имени файла не участвует</small>
   </div>
 
-  <!-- Редактирование автора (1.2.0) -->
   <div class="author-edit" id="authorEditPanel">
     <label for="authorEditName">Имя автора</label>
     <input type="text" id="authorEditName" />
@@ -191,6 +188,7 @@
   <div class="actions">
     <button id="btnGen" class="btn-gen" disabled>Создать .md</button>
     <button id="btnDl" class="btn-dl" disabled>Скачать .md</button>
+    <span id="routeBadge" class="route-badge"><span class="dot"></span><span id="routeText">маршрут: проверка…</span></span>
     <button id="btnCopy" class="btn-dl" disabled>Копировать в буфер</button>
     <button id="btnReset" class="btn-reset">Очистить память</button>
   </div>
@@ -205,15 +203,12 @@
 
 <script>
   // ============ 1. УТИЛИТЫ ============
-  // Транслит перенесён из archive/mdx-combine3.html, исправлено ё -> yo (по ТЗ).
-  // Все 33 буквы; щ -> sch; ъ и ь -> пусто.
   const RU_MAP = {'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
 
   function transliterate(str) {
     return String(str).toLowerCase().split('').map(c => RU_MAP[c] !== undefined ? RU_MAP[c] : c).join('');
   }
 
-  // Символ _ вырезается: после транслита остаются только [a-z0-9-]
   function slugify(text) {
     const slug = transliterate(text)
       .trim()
@@ -225,20 +220,10 @@
     return slug || 'post';
   }
 
-  // Валидатор abbrlink: строчные, цифры, дефис
   const ABBRLINK_RE = /^[a-z0-9-]+$/;
 
   // ============ ПРОСТРАНСТВО ИМЁН ПАМЯТИ ============
-  // Профиль Edge общий с main (Run-MDX.ps1 запускает тот же --user-data-dir),
-  // а localStorage для file:// в Chromium общий на весь профиль — без префикса
-  // память полей и список использованных abbrlink были бы одни на оба комбайна.
-  // Поэтому память этой ветки живёт в своём пространстве имён:
-  // main пишет в 'mdxc:', ветка — в 'mdxc:roses:'.
-  // Ключи main этой веткой не читаются, не перезаписываются и не удаляются.
   const STORAGE_NS = 'mdxc:roses:';
-
-  // Уникальность abbrlink: массив использованных в localStorage (mdxc:roses:used_abbrlinks).
-  // Защита от падения сборки Astro на дублях abbrlink.
   const USED_KEY = STORAGE_NS + 'used_abbrlinks';
 
   function getUsedAbbrlinks() {
@@ -253,7 +238,6 @@
     }
   }
 
-  // Валидатор published: ручной ввод даты источника, строго YYYY-MM-DD
   const PUBLISHED_RE = /^\d{4}-\d{2}-\d{2}$/;
 
   function showError(errId, on) {
@@ -297,12 +281,11 @@
   const btnGen = document.getElementById('btnGen');
   const btnDl = document.getElementById('btnDl');
   const btnCopy = document.getElementById('btnCopy');
-
   const btnReset = document.getElementById('btnReset');
+  const routeBadgeEl = document.getElementById('routeBadge');
+  const routeTextEl = document.getElementById('routeText');
 
   // ============ 3. ПАМЯТЬ ПОСЛЕДНЕГО ЗАПОЛНЕНИЯ ============
-  // localStorage в пространстве имён ветки (mdxc:roses:) — только повторяющиеся поля.
-  // title, контент и имя файла НЕ сохраняются; abbrlink запоминается (ручной ввод).
   const PERSIST = ['authors', 'tags', 'pin', 'draft', 'toc', 'lang', 'abbrlink'];
 
   function saveField(id) {
@@ -321,14 +304,13 @@
 
   btnReset.addEventListener('click', () => {
     PERSIST.forEach(id => { try { localStorage.removeItem(STORAGE_NS + id); } catch (e) {} });
-    authorsEl.value = 'wikipedia'; // по умолчанию
+    authorsEl.value = 'wikipedia';
     tagsEl.value = '';
     pinEl.value = '0';
     draftEl.value = 'false';
     tocEl.value = 'true';
     langEl.value = 'ru';
     abbrEl.value = '';
-    // Библиотеки *_lib и used_abbrlinks НЕ трогаем — только память полей.
     renderLib('tags');
     renderLib('authors');
     hideSuggest('tags');
@@ -337,27 +319,16 @@
   });
 
   // ============ 4. КОНВЕРТЕР HTML -> MARKDOWN ============
-  // Запускается только если в тексте реально есть HTML-теги.
   function hasHtmlTags(text) {
     return /<[a-zA-Z][^>]*>/.test(text);
   }
 
-  // Инлайн-выделение -> Markdown-маркеры. Крайние пробелы выносятся ЗА маркеры:
-  //   <b>КВАСОВ </b><b>Олег Николаевич</b> -> "**КВАСОВ** **Олег Николаевич**"
-  //   <i>Волкогонов Д.А. </i>Сущность      -> "*Волкогонов Д.А.* Сущность"
-  // Раньше здесь стоял textContent.trim(): пробел на границе выделения терялся,
-  // выделения слипались ("**КВАСОВ****Олег**"), а пустое <b> </b> давало "****".
-  // Пустое выделение маркеров не получает вовсе — остаётся исходный пробел.
   function inlineToMarkdown(el, marker) {
     const raw = el.textContent;
     const lead = raw.match(/^\s*/)[0];
     const trail = raw.match(/\s*$/)[0];
     const core = raw.slice(lead.length, raw.length - trail.length);
     if (!core) return raw;
-    // Знак препинания в начале выделения (<i>: Великая</i>) выносится ЗА маркер:
-    // иначе получается "**Ключевые слова** *: Великая*" — с пробелом перед двоеточием.
-    // С этой правкой выходит "**Ключевые слова** : *Великая*", а пробел перед ":"
-    // затем убирает normalizePunctuation.
     const punct = core.match(/^[,;:.!?…]+/);
     if (punct) {
       const rest = core.slice(punct[0].length).trim();
@@ -366,18 +337,10 @@
     return lead + marker + core + marker + trail;
   }
 
-  // Нормализация пробелов перед знаками препинания.
-  // В источнике пробел часто оказывается ВНУТРИ выделения (<b>слово </b>,),
-  // после конвертации получается "**слово** ," — здесь пробел убирается.
-  // Ограничение: случай "*: ..." (пунктуация сразу после открывающего маркера)
-  // не трогаем — иначе вернётся слипание выделений, которое мы только что убрали.
   function normalizePunctuation(text) {
     return text.replace(/[ \t]+([,;:.!?…])/g, '$1');
   }
 
-  // Инлайн-код -> `...`. Значимые пробелы по краям выносятся ЗА кавычки:
-  // "` x `" в Markdown не существует, поэтому <code> x </code> -> " `x` ".
-  // Раньше стоял textContent.trim(): код "`x`" слипался с соседним словом.
   function inlineCode(el) {
     const raw = el.textContent;
     const lead = raw.match(/^\s*/)[0];
@@ -391,29 +354,20 @@
     const doc = new DOMParser().parseFromString(html, 'text/html');
     doc.querySelectorAll('script, style, meta, link').forEach(el => el.remove());
 
-    // Порядок конвертации важен. Сначала блоки кода, затем инлайн (b/i, img, a, br),
-    // и только потом блочные элементы — заголовки, цитаты, списки (см. ниже, после br/hr).
-    // Если блочные шли первыми, их textContent съедал ** и * вместе с вложенными выделениями.
-
-    // Блоки кода — первыми: их содержимое не должно попасть под конвертацию выделений
     doc.querySelectorAll('pre').forEach(pre => {
       const code = pre.querySelector('code');
       const content = (code ? code.textContent : pre.textContent).trim();
       pre.outerHTML = '\n\n```\n' + content + '\n```\n';
     });
 
-    // Инлайн-код: значимые пробелы по краям выносятся за обратные кавычки
     doc.querySelectorAll('code').forEach(el => {
       if (el.parentElement && el.parentElement.tagName === 'PRE') return;
       el.outerHTML = inlineCode(el);
     });
 
-    // Жирный и курсив — через inlineToMarkdown: пробелы на границах выделения сохраняются
     doc.querySelectorAll('b, strong').forEach(el => { el.outerHTML = inlineToMarkdown(el, '**'); });
     doc.querySelectorAll('i, em').forEach(el => { el.outerHTML = inlineToMarkdown(el, '*'); });
 
-    // Картинки: абсолютные URL (в т.ч. Web Archive с префиксом im_/) НЕ изменяются никак.
-    // Относительные пути -> /assets/. alt — только внутри квадратных скобок.
     doc.querySelectorAll('img').forEach(img => {
       const src = img.getAttribute('src') || '';
       const alt = (img.getAttribute('alt') || 'Изображение').replace(/[[\]]/g, '');
@@ -421,7 +375,6 @@
       img.outerHTML = '![' + alt + '](' + finalSrc + ')';
     });
 
-    // Ссылка вокруг картинки -> [![alt](src)](href); обычные ссылки -> [text](href)
     doc.querySelectorAll('a').forEach(a => {
       const href = a.getAttribute('href') || '';
       const imgMd = a.innerHTML.match(/!\[[^\]]*\]\([^)]*\)/);
@@ -429,8 +382,6 @@
         a.outerHTML = imgMd ? '[' + imgMd[0] + '](' + href + ')' : a.innerHTML;
         return;
       }
-      // Краевые пробелы выносим ЗА скобки: <a>слово </a>далее -> "слово далее",
-      // иначе текст ссылки слипался со следующим словом.
       const raw = a.textContent;
       const lead = raw.match(/^\s*/)[0];
       const trail = raw.match(/\s*$/)[0];
@@ -441,20 +392,16 @@
     doc.querySelectorAll('br').forEach(el => { el.outerHTML = '  \n'; });
     doc.querySelectorAll('hr').forEach(el => { el.outerHTML = '\n---\n'; });
 
-    // Заголовки — ПОСЛЕ инлайн-конвертации: раньше здесь стоял textContent.trim()
-    // до b/i, и ** / * внутри заголовка пропадали вместе с выделением
     doc.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(el => {
       const level = parseInt(el.tagName.substring(1), 10);
       el.outerHTML = '\n\n' + '#'.repeat(level) + ' ' + el.textContent.trim() + '\n';
     });
 
-    // Цитаты — по той же причине: выделения и ссылки внутри blockquote сохраняются
     doc.querySelectorAll('blockquote').forEach(el => {
       const text = el.textContent.trim().replace(/\n/g, '\n> ');
       el.outerHTML = '\n\n> ' + text + '\n';
     });
 
-    // Списки — тоже после инлайн: ** и * в пунктах больше не теряются целиком
     doc.querySelectorAll('ul, ol').forEach(list => {
       const items = Array.from(list.children).filter(li => li.tagName === 'LI');
       const ordered = list.tagName === 'OL';
@@ -465,7 +412,6 @@
       list.outerHTML = md;
     });
 
-    // Лишние div от копипасты: содержимое оставляем, обёртку убираем
     let guard = 0;
     while (doc.querySelectorAll('div').length > 0 && guard < 50) {
       doc.querySelectorAll('div').forEach(el => {
@@ -474,7 +420,6 @@
       guard++;
     }
 
-    // Параграфы — в конце, чтобы strong/em внутри них уже были конвертированы
     doc.querySelectorAll('p').forEach(el => {
       el.outerHTML = '\n\n' + el.innerHTML.trim() + '\n';
     });
@@ -488,18 +433,17 @@
     const abbrRaw = abbrEl.value.trim();
     const abbrValid = ABBRLINK_RE.test(abbrRaw);
     const slug = slugify(title);
-    const authors = authorsEl.value.trim() || 'wikipedia'; // Пустое поле -> автор по умолчанию (защита от пустого authorIds)
+    const authors = authorsEl.value.trim() || 'wikipedia';
     const tagsRaw = tagsEl.value.trim();
     const draft = draftEl.value === 'true';
     const pin = parseInt(pinEl.value, 10) || 0;
-    const toc = tocEl.value;            // строго 'true' | 'false'
+    const toc = tocEl.value;
     const lang = langEl.value || 'ru';
     let body = contentEl.value.trim();
 
     if (!title) throw new Error('Заголовок обязателен');
     if (!body) throw new Error('Контент обязателен');
     if (abbrRaw && !abbrValid) throw new Error('Abbrlink невалиден: только строчные a-z, 0-9, дефис');
-    // abbrlink опционален; если введён — должен быть уникальным (память использованных)
     if (abbrValid && getUsedAbbrlinks().includes(abbrRaw))
       throw new Error('Этот abbrlink уже использован, нужен уникальный');
 
@@ -510,24 +454,15 @@
     }
 
     const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
-
-    // published — ручной ввод из карточки метаданных (дата оригинального поста).
     const published = publishedEl.value.trim();
     if (!PUBLISHED_RE.test(published)) throw new Error('Укажите дату публикации в формате YYYY-MM-DD');
-
-    // updated: текущая дата генерации, YYYY-MM-DD, без времени и Z
     const now = new Date().toISOString().split('T')[0];
-
-    // Имя файла: всегда только slug заголовка. abbrlink в имени файла не участвует.
     const filename = slug;
 
     return { title, abbrRaw, abbrValid, slug, authors, tags, draft, pin, toc, lang, body, published, now, converted, filename };
   }
 
   // ============ 6. FRONTMATTER ============
-  // Порядок ключей строго по ТЗ: title, abbrlink, published, updated, tags,
-  // draft, pin, toc, lang, authorIds. description не выводится никогда.
-  // Исключение: abbrlink пуст или невалиден -> ключ abbrlink: не появляется вовсе.
   function generateMarkdown(data) {
     const fmLines = [
       '---',
@@ -559,7 +494,6 @@
   // ============ 7. ВАЛИДАЦИЯ И КНОПКИ ============
   function updateFilenamePreview() {
     const title = titleEl.value.trim();
-    // Имя файла всегда = slug заголовка; abbrlink в имени файла не участвует.
     filenameEl.value = title ? slugify(title) : '';
   }
 
@@ -579,7 +513,6 @@
     btnGen.disabled = !(titleOk && abbrOk && publishedOk && contentOk && tagsOk && authorsOk);
   }
 
-  // Любая правка формы после генерации гасит «Скачать» и «Копировать»
   function invalidateResult() {
     btnDl.disabled = true;
     btnCopy.disabled = true;
@@ -620,8 +553,6 @@
     el.addEventListener('change', invalidateResult);
   });
 
-  // Вставка из буфера: если в clipboard есть HTML — вставляем его в позицию курсора
-  // и поднимаем 'input', чтобы превью имени, валидация и кнопки обновились.
   contentEl.addEventListener('paste', (e) => {
     const html = e.clipboardData ? e.clipboardData.getData('text/html') : '';
     if (!html) return;
@@ -640,7 +571,6 @@
       const md = generateMarkdown(data);
       const fname = data.filename + '.md';
 
-      // Preview показывает побайтово то, что уйдёт в файл, включая итоговое имя файла
       document.getElementById('preview').textContent = fname + '\n' + md;
       setStatus('success', 'Готово: ' + fname + ' — ' + md.length + ' символов'
         + (data.converted ? ' (HTML сконвертирован)' : ''));
@@ -648,13 +578,9 @@
       btnDl.disabled = false;
       btnCopy.disabled = false;
 
-      // abbrlink успешно использован — заносим в память использованных (уникальность)
       if (data.abbrValid) markAbbrlinkUsed(data.abbrRaw);
 
-      // Скачивание: Blob -> ссылка в DOM -> click -> отложенный revoke
       btnDl.onclick = () => {
-        // Счётчики библиотек растут ТОЛЬКО здесь, в момент «Скачать .md».
-        // «Создать .md» и «Копировать в буфер» счётчики не меняют.
         accrueCounters();
         const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -665,9 +591,14 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        // Индикация «Сохранено»: продукт создан комбайном и отправлен на сохранение.
+        const route = portOpen ? 'маршрут: порт 9230 → posts' : 'маршрут: сохранение браузера';
+        setStatus('success', 'Сохранено ✓ ' + fname + ' · ' + route);
+        routeBadgeEl.classList.remove('saved-flash');
+        void routeBadgeEl.offsetWidth;
+        routeBadgeEl.classList.add('saved-flash');
       };
 
-      // file:// — небезопасный контекст: clipboard может отказать, тогда execCommand
       btnCopy.onclick = () => {
         const done = () => setStatus('success', 'Скопировано в буфер обмена.');
         const fallback = () => {
@@ -695,9 +626,7 @@
     }
   });
 
-  // ============ БИБЛИОТЕКИ ТЕГОВ И АВТОРОВ (1.2.0) ============
-  // Инвентарный учёт метаданных блога: теги/авторы + счётчики применений.
-  // Начисление — только при «Скачать .md»; «Очистить память» библиотеки не трогает.
+  // ============ БИБЛИОТЕКИ ТЕГОВ И АВТОРОВ ============
   const TAGS_LIB_KEY = STORAGE_NS + 'tags_lib';
   const AUTHORS_LIB_KEY = STORAGE_NS + 'authors_lib';
   const LIB_VISIBLE = 30;
@@ -734,8 +663,6 @@
     tokensOf(value).forEach(t => { if (seen.indexOf(t) < 0) seen.push(t); });
     return seen;
   }
-  // Нормализации НЕТ: регистр сохраняется, сравнение точное.
-  // Два пробела подряд внутри токена недопустимы (блокирует «Создать .md»).
   function noDoubleSpace(value) {
     return tokensOf(value).every(t => !/ {2,}/.test(t));
   }
@@ -779,7 +706,6 @@
       ct.textContent = String(rec.count);
       main.appendChild(nm);
       main.appendChild(ct);
-      // Гаснет только основная зона; крестик и «Редактировать» остаются активными.
       if (inField.indexOf(name) >= 0) main.disabled = true;
       main.addEventListener('click', () => insertToken(cfg.input, name));
       wrap.appendChild(main);
@@ -824,9 +750,6 @@
     saveLib(cfg.key, arr);
     renderLib(kind);
   }
-  // Начисление счётчиков: каждый клик «Скачать .md» учитывает уникальные токены поля.
-  // Авторы читаются по СЫРОМУ значению до подстановки wikipedia: пустое поле ->
-  // подстановка только во frontmatter, библиотека и счётчики не трогаются.
   function accrueCounters() {
     const tLib = loadLib(TAGS_LIB_KEY);
     uniqueTokens(tagsEl.value).forEach(t => {
@@ -846,7 +769,6 @@
     renderLib('tags');
     renderLib('authors');
   }
-  // --- выпадающий список совпадений при наборе и вставке ---
   function currentToken(value) {
     const idx = value.lastIndexOf(',');
     return (idx >= 0 ? value.slice(idx + 1) : value).trim();
@@ -881,7 +803,6 @@
     cfg.suggest.classList.add('open');
   }
   function hideSuggest(kind) { libKind(kind).suggest.classList.remove('open'); }
-  // --- аннотация автора: попап с задержкой 300 мс, скрытие мгновенное ---
   function showNote(rec, anchor) {
     if (!rec.note) return;
     clearTimeout(noteTimer);
@@ -899,7 +820,6 @@
     clearTimeout(noteTimer);
     notePopupEl.style.display = 'none';
   }
-  // --- редактирование автора: имя + аннотация, запрет переименования в существующее ---
   function openAuthorEdit(name) {
     const rec = loadLib(AUTHORS_LIB_KEY).find(r => r.author === name);
     if (!rec) return;
@@ -947,14 +867,51 @@
     document.getElementById('authorEditCancel').addEventListener('click', closeAuthorEdit);
   }
 
-  // ============ 9. ИНИЦИАЛИЗАЦИЯ ============
+  // ============ 9. МАРШРУТ СОХРАНЕНИЯ: ИНДИКАЦИЯ ПОРТА ============
+  // Комбайн создаёт продукт; сохраняет его браузер. Если открыт CDP-порт 9230
+  // (запуск через Run-MDX-roses.ps1), маршрут настроен в posts/ без диалога.
+  // Иначе — сохранение по настройкам браузера (папка и запрет вопроса — в настройках Edge).
+  const CDP_PORT = 9230;
+  let portOpen = false;
+
+  function probePort() {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 2500);
+    return fetch('http://127.0.0.1:' + CDP_PORT + '/json/version', { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal })
+      .then(() => true)
+      .catch(() => false)
+      .finally(() => clearTimeout(t));
+  }
+
+  function paintRoute() {
+    if (portOpen) {
+      routeBadgeEl.classList.add('port-open');
+      routeTextEl.textContent = 'порт 9230 открыт · уйдёт в posts без диалога';
+      btnDl.title = 'Маршрут: CDP-порт 9230 → posts/ (без вопроса «С этим именем сохранять?»).';
+    } else {
+      routeBadgeEl.classList.remove('port-open');
+      routeTextEl.textContent = 'порт закрыт · сохранение по настройкам браузера';
+      btnDl.title = 'Маршрут: сохранение средствами браузера. Папка и запрет вопроса «С этим именем сохранять?» — в настройках Edge (edge://settings/downloads).';
+    }
+  }
+
+  function refreshRoute() {
+    probePort().then(open => {
+      portOpen = open;
+      paintRoute();
+    });
+  }
+
+  // ============ 10. ИНИЦИАЛИЗАЦИЯ ============
   restoreFields();
   refreshAll();
   initLibraries();
+  paintRoute();
+  refreshRoute();
+  setInterval(refreshRoute, 5000);
+  window.addEventListener('focus', refreshRoute);
 
-  // ============ 10. САМОПРОВЕРКА МЕТКИ СБОРКИ ============
-  // Экранное значение бейджа сверяется с комментарием <!-- build: X.Y.Z --> в <head>.
-  // Читаем textContent ДО любого сравнения; при расхождении — красим бейдж и console.warn.
+  // ============ 11. САМОПРОВЕРКА МЕТКИ СБОРКИ ============
   (() => {
     const el = document.getElementById('buildStamp');
     if (!el) return;

@@ -4,62 +4,39 @@
     {
       "label": "Edge: открыть рабочий комбайн",
       "type": "shell",
-      "command": "cmd",
-      "args": [
-        "/c",
-        "start",
-        "msedge",
-        "${workspaceFolder}\\src\\mdx-combine.html"
-      ],
+      "command": "cmd /c start \"\" msedge \"${workspaceFolder}\\src\\mdx-combine.html\"",
       "problemMatcher": [],
-      "group": "none",
-      "presentation": {
-        "reveal": "never",
-        "panel": "shared"
-      }
+      "presentation": { "reveal": "never", "panel": "shared" }
     },
     {
       "label": "Edge: doctor (проверка без Node)",
       "type": "shell",
-      "command": "cmd",
-      "args": [
-        "/c",
-        "start",
-        "msedge",
-        "${workspaceFolder}\\doctor.html"
-      ],
+      "command": "cmd /c start \"\" msedge \"${workspaceFolder}\\doctor.html\"",
       "problemMatcher": [],
-      "group": "none",
-      "presentation": {
-        "reveal": "never",
-        "panel": "shared"
-      }
+      "presentation": { "reveal": "never", "panel": "shared" }
+    },
+    {
+      "label": "Edge: запуск с CDP (профиль MDX)",
+      "type": "shell",
+      "command": "pwsh",
+      "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/Run-MDX-roses.ps1"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
     },
     {
       "label": "Проверка: линтер комбайна",
       "type": "shell",
       "command": "node",
-      "args": [
-        "scripts/check.mjs"
-      ],
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
+      "args": ["scripts/check.mjs"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "build", "isDefault": true },
       "problemMatcher": {
         "owner": "mdx-combine",
-        "fileLocation": [
-          "relative",
-          "${workspaceFolder}"
-        ],
+        "fileLocation": ["relative", "${workspaceFolder}"],
         "pattern": {
           "regexp": "^(.+?\\.html):(\\d+):(\\d+):\\s+(ERROR|WARN)\\s+\\[(.+?)\\]\\s+(.+)$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "code": 5,
-          "message": 6
+          "file": 1, "line": 2, "column": 3, "severity": 4, "code": 5, "message": 6
         }
       }
     },
@@ -67,31 +44,44 @@
       "label": "Доставка: .md в Astro-проект",
       "type": "shell",
       "command": "node",
-      "args": [
-        "scripts/promote.mjs"
-      ],
+      "args": ["scripts/promote.mjs"],
+      "options": { "cwd": "${workspaceFolder}" },
       "group": "build",
       "problemMatcher": {
         "owner": "mdx-posts",
         "fileLocation": "absolute",
         "pattern": {
-          "regexp": "^(.+):(\\d+):(\\d+):\\s+(ERROR|WARN|OK)\\s+(.+)$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "message": 5
+          "regexp": "^(.+):(\\d+):(\\d+):\\s+(ERROR|WARN)\\s+(.+)$",
+          "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+        }
+      }
+    },
+    {
+      "label": "Доставка: CDP → Astro-проект",
+      "type": "shell",
+      "command": "node",
+      "args": ["scripts/deliver-cdp.mjs"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "problemMatcher": {
+        "owner": "mdx-posts",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(.+):(\\d+):(\\d+):\\s+(ERROR|WARN)\\s+(.+)$",
+          "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
         }
       }
     },
     {
       "label": "Комплекс: линтер → доставка",
       "dependsOrder": "sequence",
-      "dependsOn": [
-        "Проверка: линтер комбайна",
-        "Доставка: .md в Astro-проект"
-      ],
-      "group": "none",
+      "dependsOn": ["Проверка: линтер комбайна", "Доставка: .md в Astro-проект"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Комплекс: линтер → CDP-доставка",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Проверка: линтер комбайна", "Доставка: CDP → Astro-проект"],
       "problemMatcher": []
     }
   ]
